@@ -126,6 +126,9 @@ body.trip .ibtn{color:var(--trip)}
 .pkpick{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;margin-bottom:6px;font:inherit;font-size:13px;color:inherit;cursor:pointer}
 .pkpick small{display:block;color:var(--muted);font-size:12px}
 .pkh{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.dpadd .pkme{flex:none;white-space:nowrap}
+#pkQ{min-width:0}
+.pkh .btn{margin-top:6px}
 .pkh.pks{font-weight:700;color:inherit;margin:14px 0 8px}
 .pkc.own{border-color:#d4a017;border-width:2px}
 .pkc.pub{border-color:#2f6f73}
@@ -867,6 +870,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
     <div class="dpadd">
       <input type="text" id="pkQ" placeholder="가고 싶은 곳 (예: 에버랜드)" maxlength="60" autocomplete="off" aria-label="목적지">
       <button class="btn on" id="pkGo" type="button">찾기</button>
+      <button class="btn pkme" id="pkMe" type="button">📍 내 위치</button>
     </div>
   </div>
 </div>
@@ -1038,7 +1042,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='42';
+const APP_VER='43';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -3200,7 +3204,7 @@ $('goGrowth').onclick=()=>{$('grDate').value=today();drawGrowth();$('growthScree
 $('grBack').onclick=()=>{$('growthScreen').hidden=true;drawHome()};
 
 /* 주차 정보: 목적지 → 주변 주차장(카카오 장소검색 PK6, 거리순). 도보 시간은 직선거리×1.3÷분당 67m 어림 */
-let pkDest=null,pkRad=1000,pkPub=false,pkList=[];
+let pkDest=null,pkRad=1000,pkPub=false,pkList=[],pkSeq=0;
 const pkOK=()=>typeof kakao!=='undefined'&&kakao.maps&&kakao.maps.services;
 const pkDist=m=>m>=1000?(m/1000).toFixed(1)+'km':m+'m';
 const pkWalk=m=>Math.max(1,Math.round(m*1.3/67));
@@ -3214,9 +3218,11 @@ function pkChips(){
 function pkHome(msg){
   const ws=db.wishes.filter(w=>w.lat&&w.name);
   $('pkBody').innerHTML=(msg?'<div class="pkh">'+esc(msg)+'</div>':'<div class="pkh">가고 싶은 곳을 아래에 적고 <b>찾기</b>를 누르면 그 주변 주차장을 거리순으로 보여 줘요.</div>')+
+    '<button class="pkpick" data-me="1" type="button">📍 지금 내 위치에서 찾기<small>이동 중이거나 주차장이 만차일 때</small></button>'+
     (ws.length?'<div class="pkh">⭐ 가볼 곳에서 고르기</div>'+ws.map(w=>'<button class="pkpick" data-w="'+esc(w.id)+'" type="button">'+esc(w.name)+(w.addr?'<small>'+esc(w.addr)+'</small>':'')+'</button>').join(''):'');
 }
 function pkSearchDest(q){
+  pkSeq++;
   if(!pkOK())return pkHome('지도 서비스를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
   $('pkBody').innerHTML='<div class="pkh">찾는 중…</div>';
   new kakao.maps.services.Places().keywordSearch(q,(data,st)=>{
@@ -3227,15 +3233,33 @@ function pkSearchDest(q){
   },{location:new kakao.maps.LatLng(START[0],START[1])});
 }
 function pkPickDest(d){pkDest=d;pkLoad()}
+// 내 위치 기준: 누를 때마다 위치를 새로 받음(저장하지 않음)
+function pkHere(){
+  const seq=++pkSeq;
+  if(!navigator.geolocation)return pkHome('이 폰에서는 위치를 쓸 수 없어요.');
+  $('pkBody').innerHTML='<div class="pkh">지금 위치를 확인하는 중…</div>';
+  navigator.geolocation.getCurrentPosition(p=>{
+    if(seq!==pkSeq)return;
+    pkPickDest({name:'내 위치',lat:p.coords.latitude,lng:p.coords.longitude,me:true,acc:Math.round(p.coords.accuracy||0)});
+  },e=>{
+    if(seq!==pkSeq)return;
+    pkHome(e.code===1?'위치 사용이 꺼져 있어요. 폰 설정에서 위치 서비스를 켜고 이 앱(Safari 웹사이트)의 위치를 허용한 뒤 다시 눌러 주세요.':'지금 위치를 못 받았어요. 하늘이 보이는 곳에서 다시 눌러 주세요.');
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
 function pkLoad(){
   if(!pkDest)return;
   if(!pkOK())return pkHome('지도 서비스를 불러오지 못했어요.');
-  const K=kakao.maps;
+  const K=kakao.maps,seq=++pkSeq;let acc=[];
   $('pkBody').innerHTML='<div class="pkh">'+esc(pkDest.name)+' 주변 주차장을 찾는 중…</div>';
-  new K.services.Places().categorySearch('PK6',(data,st)=>{
-    if(st===K.services.Status.ZERO_RESULT||(st===K.services.Status.OK&&!data.length)){pkList=[];return pkDraw()}
-    if(st!==K.services.Status.OK)return pkHome('주차장을 불러오지 못했어요. 잠시 뒤 다시 해 보세요.');
-    pkList=data;pkLoadData().then(pkDraw);
+  const done=()=>{pkList=acc;pkLoadData().then(()=>{if(seq===pkSeq)pkDraw()})};
+  // 가까운 곳이 모두 만차일 때를 위해 15곳씩 최대 3쪽(45곳)까지
+  new K.services.Places().categorySearch('PK6',(data,st,pg)=>{
+    if(seq!==pkSeq)return;
+    if(st===K.services.Status.ZERO_RESULT)return done();
+    if(st!==K.services.Status.OK)return acc.length?done():pkHome('주차장을 불러오지 못했어요. 잠시 뒤 다시 해 보세요.');
+    acc=acc.concat(data);
+    if(pg&&pg.hasNextPage&&pg.current<3)return pg.nextPage();
+    done();
   },{location:new K.LatLng(pkDest.lat,pkDest.lng),radius:pkRad,sort:K.services.SortBy.DISTANCE});
 }
 /* 공공데이터(전국주차장정보표준데이터) parking.json: [이름,위도,경도,0공영|1민영,구획수,운영시간,요금,특기사항] */
@@ -3282,8 +3306,10 @@ function pkDraw(){
   const isOwn=d=>(dn.length>=2&&nm(d.place_name).includes(dn))||(da&&(nm(d.road_address_name)===da||nm(d.address_name)===da));
   const L=pkList.filter(d=>!pkPub||isPub(d));
   const own=L.filter(isOwn),pub=L.filter(d=>!isOwn(d)&&isPub(d)),oth=L.filter(d=>!isOwn(d)&&!isPub(d));
-  let h='<div class="pkh">📍 <b>'+esc(pkDest.name)+'</b> 반경 '+pkDist(pkRad)+' · '+L.length+'곳'+(pkList.length>=15?' (가까운 순 15곳까지)':'')+'</div>';
+  let h='<div class="pkh">📍 <b>'+esc(pkDest.name)+'</b> 반경 '+pkDist(pkRad)+' · '+L.length+'곳'+(pkList.length>=45?' (가까운 순 45곳까지)':'')+'</div>';
+  if(pkDest.me)h+='<div class="pkh">'+(pkDest.acc>100?'위치 오차가 약 '+pkDist(pkDest.acc)+'예요. ':'')+'이동했으면 다시 눌러 주세요. 만차 여부는 알 수 없어요.<br><button class="btn on" data-me="1" type="button">🔄 지금 위치로 다시 찾기</button></div>';
   if(!L.length)h+='<div class="pkh">'+(pkPub&&pkList.length?'공영주차장이 없어요. "공영만"을 꺼 보세요.':'이 반경에는 주차장이 없어요. 위에서 반경을 넓혀 보세요.')+'</div>';
+  const from=pkDest.me?'내 위치에서 ':'목적지까지 ';
   const card=d=>{
     const m=+d.distance||0,url=pkSafe(d.place_url),nav='https://map.kakao.com/link/to/'+encodeURIComponent(d.place_name)+','+d.y+','+d.x;
     return '<div class="pkc'+(isOwn(d)?' own':isPub(d)?' pub':'')+'"><div class="n">'+esc(d.place_name)+(isPub(d)?'<i>공영</i>':'<i class="pv">민영·기타</i>')+'</div>'+
@@ -3295,7 +3321,7 @@ function pkDraw(){
         if(r)s+='<div class="m">🕘 '+esc(r[5]||'운영시간 정보 없음')+'</div><div class="m">💰 '+esc(r[6]||'요금 정보 없음')+(r[4]?' · '+esc(r[4])+'면':'')+'</div>';
         return s;
       })()+
-      '<div class="m">🚶 목적지까지 '+pkDist(m)+' · 걸어서 약 '+pkWalk(m)+'분</div>'+
+      '<div class="m">🚶 '+from+pkDist(m)+' · 걸어서 약 '+pkWalk(m)+'분</div>'+
       '<div class="a">'+esc(d.road_address_name||d.address_name||'')+'</div>'+
       '<div class="l">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">요금·운영시간 (카카오맵)</a>':'')+pkNavLink(d.y,d.x,d.place_name,'🧭 네이버지도 길찾기')+'<a href="'+esc(nav)+'" target="_blank" rel="noopener">카카오 길찾기</a>'+(d.phone?'<a href="tel:'+esc(d.phone)+'">📞 '+esc(d.phone)+'</a>':'')+'</div></div>';
   };
@@ -3306,7 +3332,7 @@ function pkDraw(){
     if(inn.length){
       h+='<div class="pkh pks">💳 신한 RPM 제휴 주차장 ('+inn.length+') — 먼저 확인해요</div>'+inn.map(x=>
         '<div class="pkc shn"><div class="n">'+esc(x.r[0])+'<i class="sh">신한 제휴</i></div>'+
-        '<div class="m">🚶 목적지까지 '+pkDist(x.m)+' · 걸어서 약 '+pkWalk(x.m)+'분</div>'+
+        '<div class="m">🚶 '+from+pkDist(x.m)+' · 걸어서 약 '+pkWalk(x.m)+'분</div>'+
         '<div class="m">🕘 '+esc(x.r[3])+' (참고) · '+esc(x.r[4])+'</div>'+
         (/KTX$/.test(x.r[4])?'<div class="a">KTX역 주차장: 24시간 운영이면 입차 후 24시간 기준으로 1일 무료</div>':'')+
         (x.r[5]?'<div class="a">⚠️ '+esc(x.r[5])+'</div>':'')+
@@ -3321,7 +3347,8 @@ function pkDraw(){
   h+='<div class="hint" style="color:var(--muted);font-size:12px;margin-top:8px">걷는 시간은 직선거리로 어림한 값이에요. 🕘💰는 공공데이터포털(전국주차장정보표준데이터, '+esc((pkData&&pkData.d)||'')+' 기준) 자료라 실제와 다를 수 있어요. 자료가 없는 곳은 카카오맵 링크로 확인해요.</div>';
   $('pkBody').innerHTML=h;
 }
-$('goPark').onclick=()=>{pkChips();if(pkDest)pkLoad();else pkHome();$('parkScreen').hidden=false};
+$('goPark').onclick=()=>{pkChips();if(!pkDest)pkHome();else if(pkDest.me)pkHere();else pkLoad();$('parkScreen').hidden=false};
+$('pkMe').onclick=()=>{$('pkQ').blur();pkHere()};
 $('pkBack').onclick=()=>{$('parkScreen').hidden=true;drawHome()};
 $('pkGo').onclick=()=>{const q=$('pkQ').value.trim();if(q)pkSearchDest(q)};
 $('pkQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pkGo').click()}};
@@ -3334,6 +3361,7 @@ $('pkChips').onclick=e=>{
 };
 $('pkBody').onclick=e=>{
   const nv=e.target.closest('.nv');if(nv){e.preventDefault();return pkOpenNaver(nv.dataset.nv)}
+  if(e.target.closest('[data-me]'))return pkHere();
   const w=e.target.closest('[data-w]'),d=e.target.closest('[data-d]');
   if(w){const x=db.wishes.find(v=>v.id===w.dataset.w);if(x)pkPickDest({name:x.name,lat:x.lat,lng:x.lng,addr:x.addr})}
   else if(d){const c=($('pkBody')._cand||[])[+d.dataset.d];if(c)pkPickDest({name:c.place_name,lat:+c.y,lng:+c.x,addr:c.road_address_name||c.address_name})}
