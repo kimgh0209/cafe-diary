@@ -114,6 +114,50 @@ body.trip .ibtn{color:var(--trip)}
 .mbtn.park .ic svg{width:20px;height:20px}
 .mbtn.park .t{font-size:11.5px}
 .mbtn.park .s{font-size:11px}
+.mbtn.park.fever{left:calc(max(20px,env(safe-area-inset-left,0px)) + 64px)}
+.mbtn.park.fever .ic{background:#d9534f}
+.fvcard{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:10px;text-align:center}
+.fvbig{font-size:52px;font-weight:700;line-height:1.15}
+.fvbig small{font-size:18px;font-weight:600;margin-left:2px}
+.hi{color:#e5484d}.mid{color:#f0803c}.low{color:#d9a21b}.ok{color:#2f9e6e}
+.fvsub{font-size:13px;color:var(--muted)}
+.fvlast{font-size:14px;margin-top:10px;line-height:1.5}
+.fvnh{font-size:12px;color:var(--muted);margin:12px 0 4px;border-top:1px solid var(--line);padding-top:8px}
+.fvn{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;padding:3px 0}
+.fvn b.go{color:#2f9e6e}.fvn b.no{color:var(--muted)}.fvn b small{font-weight:400;font-size:12px;color:var(--muted)}
+.fvchart{width:100%;height:auto;display:block;margin-top:4px}
+.fvchart text{font-size:9px;fill:var(--muted)}
+.fvchart .gl{stroke:var(--line);stroke-width:1}
+.fvchart .th{stroke:#e5484d;stroke-width:1;stroke-dasharray:5 4}
+.fvchart .ln{fill:none;stroke:currentColor;stroke-width:1.600}
+.fvchart .pt{fill:currentColor}
+.fvleg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:8px}
+.fvday{font-size:13px;font-weight:700;margin:12px 0 4px}
+.fvi{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.fvi time{color:var(--muted);flex:none}.fvi .v{flex:1;min-width:0;font-weight:600}
+.fvi em{font-style:normal;font-size:12px;color:var(--muted)}
+.fvi button{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 6px}
+.fvbtns .btn{flex:1;padding-top:12px;padding-bottom:12px}
+.ferow{margin-bottom:14px}.ferow .lbl{display:block;margin-bottom:6px}
+.ferow input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit}
+.fvseg{display:flex;gap:6px;margin-top:6px}
+.fvseg button{flex:1;font:inherit;font-size:13px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;cursor:pointer}
+.fvseg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.fvwarn{border-radius:12px;padding:9px 12px;font-size:13px;margin:0 0 8px;text-align:left;line-height:1.45}
+.fvwarn.stop{background:rgba(229,72,77,.16);border:1px solid #e5484d}
+.fvwarn.warn{background:rgba(217,162,27,.16);border:1px solid #d9a21b}
+.fvref{font-size:13px;line-height:1.6;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.fvref:empty{display:none}.fvref small{color:var(--muted)}
+.fvnight .page{background:#000;color:#cfc8c2;--panel:#000;--line:#333;--muted:#8d8681}
+.fvnight .bar,.fvnight .dpadd{background:#000}
+.fvnight .btn{background:#1c1a19;color:#cfc8c2;border-color:#444}
+.fvnight #fvNightBody{text-align:center}
+.fvnight .fvwho{font-size:22px;font-weight:700;margin-top:8px}
+.fvnight .fvbig{font-size:92px}
+.fvnight .fvlast{font-size:18px}.fvnight .fvn{font-size:18px;padding:7px 0}
+.fvdoc h2{margin:4px 0;font-size:20px}.fvdoc p{font-size:14px;line-height:1.6;margin:6px 0}
+.fvdoc table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.fvdoc th,.fvdoc td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 .pkc{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pkc .n{font-weight:600;font-size:14px;word-break:keep-all}
 .pkc .n i{font-style:normal;font-size:11px;font-weight:600;color:#fff;background:#2f6f73;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
@@ -720,6 +764,9 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
   <button class="mbtn park" id="goPark" type="button" aria-label="주차 정보">
     <span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 17V8h3.2a2.7 2.7 0 0 1 0 5.4H10"/></svg></span>
     <span><div class="t">주차</div><div class="s">정보</div></span></button>
+  <button class="mbtn park fever" id="goFever" type="button" aria-label="체온 관리">
+    <span class="ic"><svg viewBox="0 0 24 24"><path d="M14 14.5V6a2 2 0 0 0-4 0v8.500a4 4 0 1 0 4 0z"/><path d="M12 10v7"/></svg></span>
+    <span><div class="t">체온</div><div class="s">관리</div></span></button>
 </div>
 
 <!-- 설정 -->
@@ -872,6 +919,45 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
       <button class="btn on" id="pkGo" type="button">찾기</button>
       <button class="btn pkme" id="pkMe" type="button">📍 내 위치</button>
     </div>
+  </div>
+</div>
+
+<!-- 체온 관리 -->
+<div class="screen editor over" id="feverScreen" hidden>
+  <div class="page">
+    <div class="bar"><button class="ibtn" id="fvBack" type="button">← 닫기</button><h1>체온 관리</h1><button class="ibtn" id="fvNightBtn" type="button">🌙 밤샘</button><button class="ibtn" id="fvDocBtn" type="button">🏥 병원</button></div>
+    <div class="filters"><div class="chips" id="fvChips"></div></div>
+    <div class="scroll" id="fvBody"></div>
+    <div class="dpadd fvbtns"><button class="btn on" id="fvAddT" type="button">🌡️ 체온 적기</button><button class="btn on" id="fvAddM" type="button">💊 해열제 적기</button></div>
+  </div>
+</div>
+<div class="screen editor over fvnight" id="fvNight" hidden>
+  <div class="page">
+    <div class="bar"><button class="ibtn" id="fvNightBack" type="button">← 닫기</button><h1>밤샘 화면</h1></div>
+    <div class="scroll" id="fvNightBody"></div>
+    <div class="dpadd fvbtns"><button class="btn" id="fvNAddT" type="button">🌡️ 체온 적기</button><button class="btn" id="fvNAddM" type="button">💊 해열제 적기</button></div>
+  </div>
+</div>
+<div class="screen editor over" id="fvDoc" hidden>
+  <div class="page">
+    <div class="bar"><button class="ibtn" id="fvDocBack" type="button">← 닫기</button><h1>병원에 보여주기</h1></div>
+    <div class="scroll" id="fvDocBody"></div>
+  </div>
+</div>
+<div class="screen editor over" id="fvForm" hidden>
+  <div class="page">
+    <div class="bar"><button class="ibtn" id="fvFormBack" type="button">← 닫기</button><h1 id="fvFormHead">기록</h1></div>
+    <div class="scroll">
+      <div id="fvTBox" class="ferow"><label class="lbl" for="fvTemp">체온 (℃)</label><input type="number" id="fvTemp" inputmode="decimal" step="0.1" min="34" max="43" placeholder="예: 38.5"></div>
+      <div id="fvMBox">
+        <div class="ferow"><span class="lbl">해열제 종류</span><div class="fvseg" id="fvDrugSeg"><button type="button" data-v="a">아세트아미노펜</button><button type="button" data-v="i">이부프로펜</button><button type="button" data-v="d">덱시부프로펜</button></div></div>
+        <div class="ferow"><label class="lbl" for="fvAmtIn">먹은 양</label><input type="number" id="fvAmtIn" inputmode="decimal" step="0.1" min="0" placeholder="예: 8"><div class="fvseg" id="fvUnitSeg"><button type="button" data-v="mL">mL</button><button type="button" data-v="mg">mg</button><button type="button" data-v="정">정</button></div></div>
+      </div>
+      <div class="ferow"><label class="lbl" for="fvTime">시간</label><input type="datetime-local" id="fvTime"></div>
+      <div id="fvWarn"></div>
+      <div id="fvRef" class="fvref"></div>
+    </div>
+    <div class="dpadd fvbtns"><button class="btn on" id="fvSave" type="button">저장</button></div>
   </div>
 </div>
 
@@ -1042,7 +1128,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='44';
+const APP_VER='45';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -1078,7 +1164,7 @@ const idb={
   async del(k){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
 };
 let authDone;const authReady=new Promise(r=>authDone=r);
-let db={places:[],trips:[],home:{photo:''},wishes:[],trash:[],diary:[],shop:[],kids:[],meals:[]}, cur=null, curTrip=null, curStop=null, activeTrip=null, section=null, saveTimer;
+let db={places:[],trips:[],home:{photo:''},wishes:[],trash:[],diary:[],shop:[],kids:[],meals:[],fever:[]}, cur=null, curTrip=null, curStop=null, activeTrip=null, section=null, saveTimer;
 function setSaved(t){document.querySelectorAll('.saved').forEach(e=>e.textContent=t)}
 async function save(){
   let sc=null;
@@ -1260,7 +1346,7 @@ function drawHome(){
 }
 function showHome(){
   cancelMode();section=null;activeTrip=null;
-  ['listScreen','editScreen','tripScreen','stopScreen','setScreen','annScreen','wishScreen','wishEdit','statScreen','trashScreen','diaryScreen','dayScreen','foodScreen','cycleScreen','shopScreen','growthScreen','mealScreen','parkScreen'].forEach(i=>$(i).hidden=true);
+  ['listScreen','editScreen','tripScreen','stopScreen','setScreen','annScreen','wishScreen','wishEdit','statScreen','trashScreen','diaryScreen','dayScreen','foodScreen','cycleScreen','shopScreen','growthScreen','mealScreen','parkScreen','feverScreen','fvNight','fvDoc','fvForm'].forEach(i=>$(i).hidden=true);
   document.body.classList.remove('trip');
   drawHome();$('homeScreen').hidden=false;
 }
@@ -1898,18 +1984,19 @@ function canon(v){
 }
 const hashOf=o=>JSON.stringify(canon(o));
 /* 가보고 싶은 곳(w…)과 휴지통(x…)은 서버 표의 종류 제한 때문에 'place' 줄로 저장하고, id 첫 글자로 구분해요 */
-const wishId=id=>/^w/.test(id),trashId=id=>/^x/.test(id),diaryId=id=>/^m\d/.test(id),shopId=id=>/^g/.test(id),kidId=id=>/^k/.test(id),mealId=id=>/^f\d{8}[bld]$/.test(id);
-function arrOf(id,kind){return kind==='trip'?db.trips:wishId(id)?db.wishes:trashId(id)?db.trash:diaryId(id)?db.diary:shopId(id)?db.shop:kidId(id)?db.kids:mealId(id)?db.meals:db.places}
+const wishId=id=>/^w/.test(id),trashId=id=>/^x/.test(id),diaryId=id=>/^m\d/.test(id),shopId=id=>/^g/.test(id),kidId=id=>/^k/.test(id),mealId=id=>/^f\d{8}[bld]$/.test(id),feverId=id=>/^v/.test(id);
+function arrOf(id,kind){return kind==='trip'?db.trips:wishId(id)?db.wishes:trashId(id)?db.trash:diaryId(id)?db.diary:shopId(id)?db.shop:kidId(id)?db.kids:mealId(id)?db.meals:feverId(id)?db.fever:db.places}
+function normFever(r){return Object.assign({id:'v'+Date.now().toString(36),who:'',ts:'',type:'t',by:'',at:new Date().toISOString()},r)}
 function normKid(r){return Object.assign({id:'k'+Date.now().toString(36),who:'',d:'',h:null,w:null,by:'',at:new Date().toISOString()},r)}
 function normMeal(m){m=Object.assign({id:'',d:'',s:'d',name:'',ing:[],ex:[],by:'',at:new Date().toISOString()},m);m.ex=Array.isArray(m.ex)?m.ex.map(String):[];m.ing=(m.ing||[]).filter(i=>i&&i.n).map(i=>({n:String(i.n),st:+i.st||0}));return m}
 function normShop(s){return Object.assign({id:'g'+Date.now().toString(36),x:'',done:false,by:'',at:new Date().toISOString()},s)}
 function normWish(w){return Object.assign({id:'w'+Date.now(),kind:'cafe',name:'',addr:'',off:'',hours:'',park:'',lat:0,lng:0,added:today()},w)}
 function normTrash(x){return Object.assign({lat:0,lng:0,name:'',tk:'place',at:new Date().toISOString(),item:{}},x)}
 function normDiary(r){r=Object.assign({ym:'',ev:[],lat:0,lng:0},r);r.ym=r.ym||String(r.id).slice(1);r.ev=(r.ev||[]).filter(Boolean);return r}
-function normFor(id,kind){return kind==='trip'?normTrip:wishId(id)?normWish:trashId(id)?normTrash:diaryId(id)?normDiary:shopId(id)?normShop:kidId(id)?normKid:mealId(id)?normMeal:norm}
+function normFor(id,kind){return kind==='trip'?normTrip:wishId(id)?normWish:trashId(id)?normTrash:diaryId(id)?normDiary:shopId(id)?normShop:kidId(id)?normKid:mealId(id)?normMeal:feverId(id)?normFever:norm}
 function localItems(){
   return [{id:'home',kind:'home',obj:db.home}].concat(db.places.map(o=>({id:o.id,kind:'place',obj:o})),db.trips.map(o=>({id:o.id,kind:'trip',obj:o})),
-    db.wishes.map(o=>({id:o.id,kind:'place',obj:o})),db.trash.map(o=>({id:o.id,kind:'place',obj:o})),db.diary.map(o=>({id:o.id,kind:'place',obj:o})),db.shop.map(o=>({id:o.id,kind:'place',obj:o})),db.kids.map(o=>({id:o.id,kind:'place',obj:o})),db.meals.map(o=>({id:o.id,kind:'place',obj:o})));
+    db.wishes.map(o=>({id:o.id,kind:'place',obj:o})),db.trash.map(o=>({id:o.id,kind:'place',obj:o})),db.diary.map(o=>({id:o.id,kind:'place',obj:o})),db.shop.map(o=>({id:o.id,kind:'place',obj:o})),db.kids.map(o=>({id:o.id,kind:'place',obj:o})),db.meals.map(o=>({id:o.id,kind:'place',obj:o})),db.fever.map(o=>({id:o.id,kind:'place',obj:o})));
 }
 function stamp(){
   const now=new Date().toISOString();
@@ -1958,6 +2045,7 @@ function refreshUI(){
   if(!$('trashScreen').hidden)drawTrash();
   if(!$('diaryScreen').hidden)drawDiary();
   if(!$('growthScreen').hidden)drawGrowth();
+  if(!$('feverScreen').hidden)drawFever();
   if(!$('shopScreen').hidden&&$('mealScreen').hidden)drawPlan();
   schedulePk();
 }
@@ -3374,6 +3462,249 @@ $('pkBody').onclick=e=>{
   else if(d){const c=($('pkBody')._cand||[])[+d.dataset.d];if(c)pkPickDest({name:c.place_name,lat:+c.y,lng:+c.x,addr:c.road_address_name||c.address_name})}
 };
 
+/* 체온 관리: 기록 한 건이 서버 'place' 줄 하나(id 'v…').
+   {id,who,ts,type:'t'(체온)|'m'(해열제),t,drug:'a'|'i'|'d',amt,unit,by,at}
+   건강 정보라 홈 화면·알림에는 이름·체온을 보여 주지 않아요. */
+// ==FEVER-START==
+// 용량·간격 기준: 어린이타이레놀현탁액(아세트아미노펜), 어린이부루펜시럽(이부프로펜, 나이별), 덱시부프로펜 시럽 허가사항. 교차 2시간은 흔히 안내되는 간격
+const FV_DRUG={
+  a:{n:'아세트아미노펜',s:'아세트',gap:4,max:5,conc:32,col:'#e0567a'},
+  i:{n:'이부프로펜',s:'이부',gap:6,max:4,conc:20,col:'#3b82d6'},
+  d:{n:'덱시부프로펜',s:'덱시',gap:4,max:4,conc:12,col:'#8a63d2'}};
+const FV_CROSS=2,FV_H=3600000;
+const fvNsaid=k=>k==='i'||k==='d';
+const fvRound=v=>Math.round(v*10)/10;
+// 이부프로펜 나이별 1회 용량(개월): [시작,끝,최소mg,최대mg,mL표시]
+const FV_IBU=[[12,35,50,100,'3~5'],[36,83,100,150,'5~8'],[84,131,150,200,'8~10'],[132,179,200,250,'10~13']];
+function fvDose(k,months,w){
+  const D=FV_DRUG[k];
+  if(k==='a'){
+    if(months<4)return ['생후 4개월 미만은 먹이기 전에 의사와 상의하세요.'];
+    if(!w)return ['몸무게 기록이 없어요. 성장 화면에서 몸무게를 적으면 계산해 드려요.'];
+    const hi=Math.min(15*w,640),lo=Math.min(10*w,hi);
+    return ['1회 '+Math.round(lo)+'~'+Math.round(hi)+'mg · 시럽(32mg/mL) 약 '+fvRound(lo/32)+'~'+fvRound(hi/32)+'mL','4~6시간 간격 · 하루 5회까지'];
+  }
+  if(months<6)return ['생후 6개월 미만에는 쓰지 않아요. 의사와 상의하세요.'];
+  if(k==='d'){
+    if(!w)return ['몸무게 기록이 없어요. 성장 화면에서 몸무게를 적으면 계산해 드려요.'];
+    return ['1회 '+Math.round(5*w)+'~'+Math.round(7*w)+'mg · 시럽(12mg/mL) 약 '+fvRound(5*w/12)+'~'+fvRound(7*w/12)+'mL','4~6시간 간격 · 하루 4회까지'];
+  }
+  const b=FV_IBU.find(r=>months>=r[0]&&months<=r[1]);
+  if(!b)return ['이 나이의 용량은 의사·약사에게 확인하세요.'];
+  const out=['1회 '+b[2]+'~'+b[3]+'mg · 시럽(20mg/mL) 약 '+b[4]+'mL (나이 기준)','하루 3~4회'+(w&&w<30?' · 하루 500mg(25mL)까지':'')];
+  if(months<24)out.push('만 2세 미만은 먹이기 전에 의사·약사와 상의하세요.');
+  return out;
+}
+const fvAgo=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'')};
+const fvMg=(k,amt,unit)=>unit==='mL'?amt*FV_DRUG[k].conc:unit==='mg'?amt:null;
+// meds: 그 사람의 해열제 기록. info: {kid,months,w}. 반환 [{lv:'stop'|'warn',x}]
+function fvCheck(meds,k,t,info,amt,unit){
+  const out=[],D=FV_DRUG[k],add=(lv,x)=>out.push({lv,x});
+  const near=f=>meds.filter(f).map(m=>({m,d:t-Date.parse(m.ts)})).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d))[0];
+  const who=m=>m.by?m.by+'님 기록: ':'';
+  const when=d=>fvAgo(Math.abs(d))+(d>=0?' 전':' 뒤');
+  const same=near(m=>m.drug===k);
+  if(same&&Math.abs(same.d)<D.gap*FV_H)add('stop',who(same.m)+when(same.d)+'에 같은 약('+D.n+')을 먹었어요. 최소 '+D.gap+'시간 간격이 필요해요.');
+  if(fvNsaid(k)){
+    const o=near(m=>fvNsaid(m.drug)&&m.drug!==k);
+    if(o&&Math.abs(o.d)<24*FV_H)add(Math.abs(o.d)<FV_DRUG[o.m.drug].gap*FV_H?'stop':'warn',who(o.m)+when(o.d)+'에 '+FV_DRUG[o.m.drug].n+'을 먹었어요. 이부프로펜과 덱시부프로펜은 같은 계열이라 함께·번갈아 쓰지 않아요.');
+  }
+  const x=near(m=>fvNsaid(m.drug)!==fvNsaid(k));
+  if(x&&Math.abs(x.d)<FV_CROSS*FV_H)add('stop',who(x.m)+when(x.d)+'에 '+FV_DRUG[x.m.drug].n+'을 먹었어요. 다른 계열도 보통 '+FV_CROSS+'시간은 띄워요.');
+  if(!info.kid)return out;
+  const day=meds.filter(m=>m.drug===k&&Math.abs(t-Date.parse(m.ts))<24*FV_H&&Date.parse(m.ts)<=t);
+  if(day.length+1>D.max)add('stop','24시간 안에 '+D.n+' '+(day.length+1)+'번째예요. 하루 '+D.max+'번까지예요.');
+  const mo=info.months,w=info.w;
+  if(k==='a'&&mo<4)add('stop','생후 4개월 미만은 의사와 상의해야 해요.');
+  if(k!=='a'&&mo<6)add('stop',D.n+'은 생후 6개월 미만에는 쓰지 않아요.');
+  else if(k==='i'&&mo<24)add('warn','만 2세 미만은 먹이기 전에 의사·약사와 상의하세요.');
+  const mg=amt>0?fvMg(k,amt,unit):null;
+  if(mg!=null){
+    let one=null,all=null;
+    if(k==='a'&&w){one=Math.min(15*w,640);all=75*w}
+    if(k==='d'&&w){one=7*w;all=28*w}
+    if(k==='i'){const b=FV_IBU.find(r=>mo>=r[0]&&mo<=r[1]);if(b)one=b[3];if(w&&w<30)all=500}
+    if(one&&mg>one*1.05)add('stop','1회 양이 참고 최대치(약 '+Math.round(one)+'mg)보다 많아요. 지금 입력은 약 '+Math.round(mg)+'mg예요.');
+    if(all){const sum=day.reduce((s,m)=>s+(fvMg(k,+m.amt||0,m.unit)||0),mg);if(sum>all*1.05)add('stop','24시간 합계(약 '+Math.round(sum)+'mg)가 참고 하루 최대치(약 '+Math.round(all)+'mg)를 넘어요.')}
+  }
+  return out;
+}
+// 다음에 먹을 수 있는 가장 이른 시각(ms). 나이 때문에 안 되면 null
+function fvNext(meds,k,now,info){
+  if(info.kid&&((k==='a'&&info.months<4)||(k!=='a'&&info.months<6)))return null;
+  let t=now;
+  meds.forEach(m=>{
+    const at=Date.parse(m.ts);let g=0;
+    if(m.drug===k)g=FV_DRUG[k].gap;
+    else if(fvNsaid(k)&&fvNsaid(m.drug))g=FV_DRUG[m.drug].gap;
+    else if(fvNsaid(k)!==fvNsaid(m.drug))g=FV_CROSS;
+    if(g)t=Math.max(t,at+g*FV_H);
+  });
+  if(info.kid){
+    const s=meds.filter(m=>m.drug===k).map(m=>Date.parse(m.ts)).sort((a,b)=>b-a),max=FV_DRUG[k].max;
+    if(s.length>=max)t=Math.max(t,s[max-1]+24*FV_H);
+  }
+  return t;
+}
+// ==FEVER-END==
+const FV_WHO=['기현','진아','한율','이현','서비'];
+let fvWho=(()=>{try{const v=localStorage.getItem('fam_fewho');return FV_WHO.includes(v)?v:'한율'}catch(e){return '한율'}})();
+let fvType='t',fvDrug='a',fvUnit='mL',fvTimer=null;
+const fvOf=who=>db.fever.filter(r=>r.who===who&&r.ts).sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts));
+function fvInfo(who){
+  const k=KID_INFO[who];if(!k)return {kid:false,months:999,w:null};
+  const g=growthOf(who).filter(r=>r.w!=null),last=g[g.length-1];
+  return {kid:true,months:ageMonths(k.b,today()),w:last?+last.w:null,wd:last?last.d:''};
+}
+const fvPad=n=>String(n).padStart(2,'0');
+const fvLocal=d=>d.getFullYear()+'-'+fvPad(d.getMonth()+1)+'-'+fvPad(d.getDate())+'T'+fvPad(d.getHours())+':'+fvPad(d.getMinutes());
+const fvHM=ms=>{const d=new Date(ms);return fvPad(d.getHours())+':'+fvPad(d.getMinutes())};
+const fvDay=ms=>{const d=new Date(ms),t=new Date(),y=new Date(Date.now()-864e5);const s=d.toDateString();return (d.getMonth()+1)+'/'+d.getDate()+' ('+DOW[d.getDay()]+')'+(s===t.toDateString()?' · 오늘':s===y.toDateString()?' · 어제':'')};
+const fvWhen=ms=>(new Date(ms).toDateString()===new Date().toDateString()?'':(new Date(ms).getMonth()+1)+'/'+new Date(ms).getDate()+' ')+fvHM(ms);
+const fvCls=t=>t>=39?'hi':t>=38?'mid':t>=37.5?'low':'ok';
+const fvAmt=r=>r.amt?r.amt+(r.unit||''):'양 미기록';
+function fvNextRows(who){
+  const meds=fvOf(who).filter(r=>r.type==='m'),info=fvInfo(who),now=Date.now();
+  return Object.keys(FV_DRUG).map(k=>{
+    const t=fvNext(meds,k,now,info);
+    return '<div class="fvn"><span style="color:'+FV_DRUG[k].col+'">● '+FV_DRUG[k].n+'</span>'+
+      (t==null?'<b class="no">나이상 불가</b>':t<=now?'<b class="go">간격상 가능</b>':'<b>'+fvWhen(t)+'<small> '+fvAgo(t-now)+' 뒤</small></b>')+'</div>';
+  }).join('');
+}
+function fvStatus(who){
+  const L=fvOf(who),now=Date.now(),t=L.find(r=>r.type==='t'),m=L.find(r=>r.type==='m');
+  return '<div class="fvbig '+(t?fvCls(t.t):'')+'">'+(t?Number(t.t).toFixed(1)+'<small>℃</small>':'<small>체온 기록 없음</small>')+'</div>'+
+    (t?'<div class="fvsub">'+fvWhen(Date.parse(t.ts))+' · '+fvAgo(now-Date.parse(t.ts))+' 전'+(t.by?' · '+esc(t.by):'')+'</div>':'')+
+    (t&&t.t>=40?'<div class="fvwarn stop">40℃ 이상이에요. 바로 병원에 연락하세요.</div>':'')+
+    '<div class="fvlast">💊 '+(m?'<b>'+FV_DRUG[m.drug].n+' '+esc(fvAmt(m))+'</b><br>'+fvWhen(Date.parse(m.ts))+' · '+fvAgo(now-Date.parse(m.ts))+' 전'+(m.by?' · '+esc(m.by)+'님':''):'해열제 기록 없음')+'</div>';
+}
+function fvChart(L,hours){
+  const now=Date.now(),t0=now-hours*FV_H,R=L.filter(r=>Date.parse(r.ts)>=t0&&Date.parse(r.ts)<=now+FV_H);
+  const T=R.filter(r=>r.type==='t').sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts)),M=R.filter(r=>r.type==='m');
+  if(!T.length&&!M.length)return '';
+  const W=320,H=170,Lf=26,Rt=8,Tp=8,Bt=30;
+  let lo=36,hi=40;T.forEach(r=>{lo=Math.min(lo,Math.floor(r.t));hi=Math.max(hi,Math.ceil(r.t))});
+  const X=ms=>Lf+(ms-t0)/(now-t0)*(W-Lf-Rt),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-Bt);
+  let g='';
+  for(let v=lo;v<=hi;v++)g+='<line x1="'+Lf+'" x2="'+(W-Rt)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="gl"/><text x="'+(Lf-4)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+v+'</text>';
+  const d=new Date(t0);d.setHours(24,0,0,0);
+  for(let ms=d.getTime();ms<now;ms+=864e5){const dd=new Date(ms);g+='<line x1="'+X(ms)+'" x2="'+X(ms)+'" y1="'+Tp+'" y2="'+(H-Bt)+'" class="gl"/><text x="'+(X(ms)+2)+'" y="'+(H-3)+'">'+(dd.getMonth()+1)+'/'+dd.getDate()+'</text>'}
+  g+='<line x1="'+Lf+'" x2="'+(W-Rt)+'" y1="'+Y(38)+'" y2="'+Y(38)+'" class="th"/>';
+  if(T.length>1)g+='<polyline points="'+T.map(r=>X(Date.parse(r.ts)).toFixed(1)+','+Y(r.t).toFixed(1)).join(' ')+'" class="ln"/>';
+  g+=T.map(r=>'<circle cx="'+X(Date.parse(r.ts)).toFixed(1)+'" cy="'+Y(r.t).toFixed(1)+'" r="3" class="pt '+fvCls(r.t)+'"/>').join('');
+  g+=M.map(r=>{const x=X(Date.parse(r.ts)),c=FV_DRUG[r.drug].col;return '<line x1="'+x+'" x2="'+x+'" y1="'+Tp+'" y2="'+(H-Bt)+'" stroke="'+c+'" stroke-width="1" stroke-dasharray="2 3"/><path d="M'+(x-4)+' '+(H-Bt+10)+'L'+x+' '+(H-Bt+2)+'L'+(x+4)+' '+(H-Bt+10)+'Z" fill="'+c+'"/>'}).join('');
+  return '<svg class="fvchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="체온 변화">'+g+'</svg><div class="fvleg">'+Object.keys(FV_DRUG).map(k=>'<span style="color:'+FV_DRUG[k].col+'">▲ '+FV_DRUG[k].s+'</span>').join('')+'<span>--- 38℃</span></div>';
+}
+function drawFever(){
+  const now=Date.now();
+  $('fvChips').innerHTML=FV_WHO.map(w=>{const hot=db.fever.some(r=>r.who===w&&r.type==='t'&&r.t>=38&&now-Date.parse(r.ts)<864e5);return '<button class="chip'+(w===fvWho?' on':'')+'" data-w="'+w+'" type="button">'+(hot?'🔴 ':'')+w+'</button>'}).join('');
+  const L=fvOf(fvWho),info=fvInfo(fvWho);
+  let h='<div class="fvcard">'+fvStatus(fvWho)+'<div class="fvnh">다음 해열제 (간격 기준)</div>'+fvNextRows(fvWho)+'</div>';
+  h+=fvChart(L,72);
+  let day='';
+  L.slice(0,80).forEach(r=>{
+    const ms=Date.parse(r.ts),d=fvDay(ms);
+    if(d!==day){h+='<div class="fvday">'+d+'</div>';day=d}
+    h+='<div class="fvi"><time>'+fvHM(ms)+'</time>'+(r.type==='t'?'<span class="v '+fvCls(r.t)+'">🌡️ '+Number(r.t).toFixed(1)+'℃</span>':'<span class="v" style="color:'+FV_DRUG[r.drug].col+'">💊 '+FV_DRUG[r.drug].n+' '+esc(fvAmt(r))+'</span>')+'<em>'+esc(r.by||'')+'</em><button type="button" data-rm="'+esc(r.id)+'" aria-label="지우기">✕</button></div>';
+  });
+  if(!L.length)h+='<div class="hint" style="color:var(--muted);text-align:center;padding:20px 0">아직 기록이 없어요. 아래 버튼으로 적어 보세요.</div>';
+  h+='<div class="hint" style="color:var(--muted);font-size:12px;margin-top:10px">시간·용량 안내는 참고용이에요'+(info.kid?'(어린이 시럽 허가사항 기준, 교차 2시간은 흔히 안내되는 간격)':'(어른은 약 포장의 용법을 따르세요)')+'. 제품마다 다를 수 있으니 의사·약사 안내가 먼저예요.</div>';
+  $('fvBody').innerHTML=h;
+  if(!$('fvNight').hidden)drawNight();
+}
+function drawNight(){
+  $('fvNightBody').innerHTML='<div class="fvwho">'+fvWho+'</div>'+fvStatus(fvWho)+'<div class="fvnh">다음 해열제 (간격 기준)</div>'+fvNextRows(fvWho);
+}
+function drawDoctor(){
+  const now=Date.now(),info=fvInfo(fvWho),L=fvOf(fvWho).filter(r=>now-Date.parse(r.ts)<=72*FV_H).reverse();
+  const T=L.filter(r=>r.type==='t'),M=L.filter(r=>r.type==='m');
+  const max=T.reduce((a,r)=>!a||r.t>a.t?r:a,null),first=T.find(r=>r.t>=38);
+  let h='<div class="fvdoc"><h2>'+fvWho+(info.kid?' · 만 '+Math.floor(info.months/12)+'세 ('+info.months+'개월)':'')+'</h2>'+
+    (info.kid?'<p>몸무게 '+(info.w?info.w+'kg ('+info.wd+' 측정)':'기록 없음')+'</p>':'')+
+    '<p>최근 3일 · 최고 '+(max?Number(max.t).toFixed(1)+'℃ ('+fvWhen(Date.parse(max.ts))+')':'-')+'<br>38℃ 이상 첫 기록 '+(first?fvWhen(Date.parse(first.ts)):'-')+'<br>해열제 '+(Object.keys(FV_DRUG).map(k=>{const n=M.filter(r=>r.drug===k).length;return n?FV_DRUG[k].n+' '+n+'번':''}).filter(Boolean).join(', ')||'없음')+'</p>';
+  h+=fvChart(L,72);
+  h+=L.length?'<table><tr><th>시간</th><th>체온</th><th>해열제</th></tr>'+L.map(r=>'<tr><td>'+fvWhen(Date.parse(r.ts))+'</td><td class="'+(r.type==='t'?fvCls(r.t):'')+'">'+(r.type==='t'?Number(r.t).toFixed(1):'')+'</td><td>'+(r.type==='m'?FV_DRUG[r.drug].n+' '+esc(fvAmt(r)):'')+'</td></tr>').join('')+'</table>':'<p>최근 3일 기록이 없어요.</p>';
+  $('fvDocBody').innerHTML=h+'</div>';
+}
+function fvFormInfo(){
+  if(fvType!=='m'){$('fvRef').innerHTML='';$('fvWarn').innerHTML='';return}
+  const info=fvInfo(fvWho);
+  $('fvDrugSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===fvDrug));
+  $('fvUnitSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===fvUnit));
+  let ref='';
+  if(info.kid){
+    const old=info.wd&&dNum(today())-dNum(info.wd)>180;
+    ref='<b>'+fvWho+' 참고 용량</b>'+(info.w?' · '+info.w+'kg ('+info.wd+' 측정)':'')+'<br>'+fvDose(fvDrug,info.months,info.w).join('<br>')+(old?'<br>⚠️ 몸무게를 잰 지 6개월이 넘었어요.':'')+'<br><small>시럽 농도가 다르면 mL가 달라져요. 병 라벨을 확인하세요.</small>';
+  }else ref='어른은 약 포장의 용법을 따르세요.';
+  $('fvRef').innerHTML=ref;
+  const t=Date.parse($('fvTime').value);
+  const w=isFinite(t)?fvCheck(fvOf(fvWho).filter(r=>r.type==='m'),fvDrug,t,info,parseFloat($('fvAmtIn').value)||0,fvUnit):[];
+  $('fvWarn').innerHTML=w.map(x=>'<div class="fvwarn '+x.lv+'">'+(x.lv==='stop'?'⛔ ':'⚠️ ')+esc(x.x)+'</div>').join('');
+  return w;
+}
+function fvOpenForm(type){
+  fvType=type;
+  $('fvFormHead').textContent=fvWho+' · '+(type==='t'?'체온 적기':'해열제 적기');
+  $('fvTBox').hidden=type!=='t';$('fvMBox').hidden=type!=='m';
+  $('fvTime').value=fvLocal(new Date());$('fvTemp').value='';$('fvAmtIn').value='';
+  const last=fvOf(fvWho).find(r=>r.type==='m');
+  fvDrug=last?last.drug:'a';fvUnit=last&&last.unit?last.unit:(KID_INFO[fvWho]?'mL':'정');
+  $('fvForm').hidden=false;fvFormInfo();
+  fvRefresh().then(fvFormInfo);
+}
+// 상대 폰에서 방금 적은 것을 놓치지 않도록 서버에서 다시 받음(3초까지만 기다림)
+function fvRefresh(){
+  if(!sb||!sbUser||!syncOn)return Promise.resolve(false);
+  return Promise.race([syncPull().then(()=>true),new Promise(ok=>setTimeout(()=>ok(false),3000))]).catch(()=>false);
+}
+let fvSaving=false;
+async function fvSaveForm(){
+  if(fvSaving)return;
+  const t=Date.parse($('fvTime').value);
+  if(!isFinite(t))return alert('시간을 확인해 주세요.');
+  if(t>Date.now()+5*60000)return alert('아직 오지 않은 시간이에요.');
+  const rec={id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),who:fvWho,ts:new Date(t).toISOString(),type:fvType,by:myName()};
+  if(fvType==='t'){
+    const v=parseFloat(String($('fvTemp').value).replace(',','.'));
+    if(!(v>=34&&v<=43))return alert('체온을 34~43 사이로 적어 주세요.');
+    rec.t=Math.round(v*10)/10;
+  }else{
+    const a=parseFloat(String($('fvAmtIn').value).replace(',','.'));
+    if(!(a>0))return alert('먹은 양을 적어 주세요.');
+    rec.drug=fvDrug;rec.amt=a;rec.unit=fvUnit;
+  }
+  fvSaving=true;$('fvSave').disabled=true;
+  try{
+    if(fvType==='m'){
+      const fresh=await fvRefresh(),w=fvFormInfo()||[];
+      if(w.length){if(!confirm(w.map(x=>x.x).join('\n\n')+'\n\n이미 먹인 것을 적는 거라면 [확인]을 눌러 기록하세요. 아직 안 먹였다면 [취소]하고 기다리세요.'))return}
+      else if(!fresh&&sbUser&&!confirm('인터넷이 안 돼서 상대 폰의 최신 기록을 확인하지 못했어요. 기록할까요?'))return;
+    }
+    db.fever.push(normFever(rec));
+    $('fvForm').hidden=true;drawFever();
+    await save();notifyOthers('건강 기록');
+  }finally{fvSaving=false;$('fvSave').disabled=false}
+}
+$('goFever').onclick=()=>{drawFever();$('feverScreen').hidden=false;fvRefresh().then(drawFever);clearInterval(fvTimer);fvTimer=setInterval(()=>{if($('feverScreen').hidden)return clearInterval(fvTimer);if($('fvForm').hidden)drawFever()},30000)};
+$('fvBack').onclick=()=>{$('feverScreen').hidden=true;clearInterval(fvTimer);drawHome()};
+$('fvChips').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;fvWho=b.dataset.w;try{localStorage.setItem('fam_fewho',fvWho)}catch(x){}drawFever()};
+$('fvBody').onclick=e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  const r=db.fever.find(x=>x.id===b.dataset.rm);if(!r)return;
+  if(confirm(r.who+' '+fvWhen(Date.parse(r.ts))+' 기록을 지울까요? 되돌릴 수 없어요.')){db.fever=db.fever.filter(x=>x!==r);save();drawFever()}
+};
+$('fvAddT').onclick=$('fvNAddT').onclick=()=>fvOpenForm('t');
+$('fvAddM').onclick=$('fvNAddM').onclick=()=>fvOpenForm('m');
+$('fvNightBtn').onclick=()=>{drawNight();$('fvNight').hidden=false};
+$('fvNightBack').onclick=()=>{$('fvNight').hidden=true};
+$('fvDocBtn').onclick=()=>{drawDoctor();$('fvDoc').hidden=false};
+$('fvDocBack').onclick=()=>{$('fvDoc').hidden=true};
+$('fvFormBack').onclick=()=>{$('fvForm').hidden=true};
+$('fvSave').onclick=fvSaveForm;
+$('fvDrugSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvDrug=b.dataset.v;fvFormInfo()}};
+$('fvUnitSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvUnit=b.dataset.v;fvFormInfo()}};
+$('fvAmtIn').oninput=$('fvTime').onchange=()=>fvFormInfo();
+
 /* 식단표: 한 끼가 서버 'place' 줄 하나(id 'f'+날짜8자리+칸: b 아침/l 점심/d 저녁).
    {id,d,s,name,ing:[{n,st}],by,at}  st: 0 사야 함 · 1 집에 있어요 · 2 샀어요 */
 const SLOTS=[['b','아침','🌅'],['l','점심','☀️'],['d','저녁','🌙']];
@@ -3976,11 +4307,13 @@ $('mealDel').onclick=()=>{
   }
   const fresh=!d;
   if(fresh)d={places:SB_URL?[]:[norm({id:'clover',name:'클로버',lat:37.2703,lng:127.1500,date:today()})]};
-  d.places=(d.places||[]).filter(p=>!/^[wxmgkf]/.test(p.id||'')).map(norm);d.trips=(d.trips||[]).map(normTrip);d.home=Object.assign({photo:''},d.home);
+  const fvJunk=(d.places||[]).map(p=>p.id||'').filter(id=>/^v/.test(id));
+  d.places=(d.places||[]).filter(p=>!/^[wxmgkfv]/.test(p.id||'')).map(norm);d.fever=(d.fever||[]).map(normFever);d.trips=(d.trips||[]).map(normTrip);d.home=Object.assign({photo:''},d.home);
   d.wishes=(d.wishes||[]).map(normWish);d.trash=(d.trash||[]).map(normTrash);d.diary=(d.diary||[]).map(normDiary);d.shop=(d.shop||[]).map(normShop);d.kids=(d.kids||[]).map(normKid);d.meals=(d.meals||[]).map(normMeal);
   db=d;fixAnnis();
   try{synced=(await idb.get('synced'))||{}}catch(e){}
   { const live=new Set(localItems().map(i=>i.id)); Object.keys(synced).forEach(id=>{if(/^m\d/.test(id)&&!live.has(id))delete synced[id]}) }
+  { const live=new Set(localItems().map(i=>i.id)); fvJunk.forEach(id=>{if(!live.has(id))delete synced[id]}) }
   localItems().forEach(it=>seen[it.id]=hashOf(it.obj));
   await initMap();
   if(db.places[0])MAP.setView(db.places[0].lat,db.places[0].lng,16);
