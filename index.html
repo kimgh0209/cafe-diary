@@ -981,7 +981,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
       <div id="fvTBox" class="ferow"><label class="lbl" for="fvTemp">체온 (℃)</label><input type="number" id="fvTemp" inputmode="decimal" step="0.1" min="34" max="43" placeholder="예: 38.5"></div>
       <div id="fvMBox">
         <div class="ferow"><span class="lbl">해열제 종류</span><div class="fvseg" id="fvDrugSeg"><button type="button" data-v="a">아세트아미노펜</button><button type="button" data-v="i">이부프로펜</button><button type="button" data-v="d">덱시부프로펜</button></div></div>
-        <div class="ferow"><label class="lbl" for="fvAmtIn">먹은 양</label><input type="number" id="fvAmtIn" inputmode="decimal" step="0.1" min="0" placeholder="예: 8"><div class="fvseg" id="fvUnitSeg"><button type="button" data-v="mL">mL</button><button type="button" data-v="mg">mg</button><button type="button" data-v="정">정</button></div></div>
+        <div class="ferow"><label class="lbl" for="fvAmtIn" id="fvAmtLbl">먹은 양</label><input type="number" id="fvAmtIn" inputmode="decimal" step="0.1" min="0" placeholder="예: 8"><div class="fvseg" id="fvUnitSeg"><button type="button" data-v="mL">mL</button><button type="button" data-v="mg">mg</button><button type="button" data-v="정">정</button></div></div>
         <div class="ferow" id="fvTabBox" hidden><span class="lbl">알약 1알의 용량</span><div class="fvseg" id="fvTabSeg"><button type="button" data-v="0">모름</button><button type="button" data-v="160">160mg</button><button type="button" data-v="325">325mg</button><button type="button" data-v="500">500mg</button></div><div class="fvnote" id="fvTabNote" style="margin:8px 0 0"></div></div>
       </div>
       <div id="fvHBox">
@@ -1168,7 +1168,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='48';
+const APP_VER='49';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -3801,7 +3801,10 @@ function fvFormInfo(){
   $('fvRef').innerHTML=info.kid
     ?'<b>'+fvWho+' 참고 용량</b>'+(info.w?' · '+info.w+'kg ('+info.wd+' 측정)':'')+'<br>'+fvDose(fvDrug,info.months,info.w).join('<br>')+(old?'<br>⚠️ 몸무게를 잰 지 6개월이 넘었어요.':'')+'<br><small>시럽 농도가 다르면 mL가 달라져요. 병 라벨을 확인하세요.</small>'
     :'<b>'+fvWho+' 참고 용량 (어른)</b><br>'+FV_ADULT[fvDrug].x.join('<br>')+'<br><small>양을 mg으로 적으면 최대치를 넘는지도 확인해요.</small>';
-  const showTab=info.kid&&fvDrug==='a'&&fvUnit==='정',p=fvPill(info);
+  const pill=fvUnit==='정';
+  $('fvAmtIn').hidden=pill;if(pill)$('fvAmtIn').value='1';
+  $('fvAmtLbl').textContent=pill?'먹은 양 · 1정':'먹은 양';
+  const showTab=info.kid&&fvDrug==='a'&&pill,p=fvPill(info);
   $('fvTabBox').hidden=!showTab;
   $('fvTabSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===fvTab));
   $('fvTabNote').innerHTML=!showTab?'':p&&p.mg?'<b>'+p.mg+'mg</b>으로 기록해요.':p&&p.est?'<b>약 '+p.est[0]+'~'+p.est[1]+'mg 추정</b>으로 기록해요 (몸무게 '+info.w+'kg × 10~15mg).<br>실제 용량이 아니에요. 약봉투에서 확인하면 위에서 골라 주세요. 서방정(8시간)이면 간격이 달라요.':!info.w?'성장 기록에 몸무게를 적으면 추정해 드려요.':'';
@@ -3950,7 +3953,7 @@ $('fvStatBody').onclick=e=>{
   else if(v){fvWho=v.dataset.hv;fvOpenForm('h');$('fvTime').value=fvLocal(new Date(+v.dataset.ms))}
 };
 $('fvDrugSeg').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==fvDrug){fvDrug=b.dataset.v;fvDefaults();fvFormInfo()}};
-$('fvUnitSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvUnit=b.dataset.v;fvFormInfo()}};
+$('fvUnitSeg').onclick=e=>{const b=e.target.closest('button');if(b){if(fvUnit==='정'&&b.dataset.v!=='정')$('fvAmtIn').value='';fvUnit=b.dataset.v;fvFormInfo()}};
 $('fvTabSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvTab=+b.dataset.v;fvFormInfo()}};
 $('fvAmtIn').oninput=$('fvTime').onchange=()=>fvFormInfo();
 
