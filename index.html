@@ -165,6 +165,14 @@ body.trip .ibtn{color:var(--trip)}
 .fvdose small{display:block;color:var(--muted);margin-top:8px}
 .fvi .v small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
 .fvi.fvh .v{cursor:pointer}
+.fvmore{display:block;margin:12px auto}
+.fvgo{display:block;width:100%;margin-bottom:8px}
+.fvyr,.fvmt{margin-bottom:8px}
+.fvcmp th,.fvcmp td{text-align:center}.fvcmp th:first-child{text-align:left;font-size:13px}
+.fvcmp td.top{font-weight:700;background:rgba(224,133,102,.22)}
+.fvwords{text-align:left;font-size:14px;line-height:1.8;margin-top:10px}
+.fvep{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.fvep>div{flex:1;min-width:0}.fvep small{display:block;color:var(--muted);font-size:12px}.fvep .btn{flex:none;font-size:12px}
 .fvdx{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fvhw{display:flex;gap:10px;margin-bottom:4px}.fvhw>div{flex:1;min-width:0}
 .fvnote{font-size:12px;color:var(--muted);margin-bottom:14px}.fvdoc p{font-size:14px;line-height:1.6;margin:6px 0}
@@ -841,6 +849,10 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
         <div class="sl"><b>타임트리 일정 가져오기</b><span id="setDiaryState">받아 둔 파일(.json)을 골라 주세요</span></div>
         <div class="setgrp"><button class="btn" id="setDiaryImp" type="button">파일 고르기</button><input type="file" id="diaryFile" accept=".json,application/json" hidden></div>
       </div>
+      <div class="setrow" id="setFvRow">
+        <div class="sl"><b>옛 체온 기록 넣기 (한 번만)</b><span id="setFvState">받아 둔 파일(.json)을 골라 주세요. 넣고 나면 이 줄은 없어져요</span></div>
+        <div class="setgrp"><button class="btn" id="setFvImp" type="button">파일 고르기</button><input type="file" id="fvFile" accept=".json,application/json" hidden></div>
+      </div>
       <div class="setrow" style="border-bottom:0"><div class="sl"><b>우리가족기록♡</b><span id="appVer"></span></div></div>
     </div>
   </div>
@@ -954,6 +966,12 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
   <div class="page">
     <div class="bar"><button class="ibtn" id="fvDocBack" type="button">← 닫기</button><h1>병원에 보여주기</h1></div>
     <div class="scroll" id="fvDocBody"></div>
+  </div>
+</div>
+<div class="screen editor over" id="fvStat" hidden>
+  <div class="page">
+    <div class="bar"><button class="ibtn" id="fvStatBack" type="button">← 닫기</button><h1>아이들 비교·흐름</h1></div>
+    <div class="scroll" id="fvStatBody"></div>
   </div>
 </div>
 <div class="screen editor over" id="fvForm" hidden>
@@ -1150,7 +1168,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='47';
+const APP_VER='48';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -1368,7 +1386,7 @@ function drawHome(){
 }
 function showHome(){
   cancelMode();section=null;activeTrip=null;
-  ['listScreen','editScreen','tripScreen','stopScreen','setScreen','annScreen','wishScreen','wishEdit','statScreen','trashScreen','diaryScreen','dayScreen','foodScreen','cycleScreen','shopScreen','growthScreen','mealScreen','parkScreen','feverScreen','fvNight','fvDoc','fvForm'].forEach(i=>$(i).hidden=true);
+  ['listScreen','editScreen','tripScreen','stopScreen','setScreen','annScreen','wishScreen','wishEdit','statScreen','trashScreen','diaryScreen','dayScreen','foodScreen','cycleScreen','shopScreen','growthScreen','mealScreen','parkScreen','feverScreen','fvNight','fvDoc','fvStat','fvForm'].forEach(i=>$(i).hidden=true);
   document.body.classList.remove('trip');
   drawHome();$('homeScreen').hidden=false;
 }
@@ -2068,6 +2086,7 @@ function refreshUI(){
   if(!$('diaryScreen').hidden)drawDiary();
   if(!$('growthScreen').hidden)drawGrowth();
   if(!$('feverScreen').hidden)drawFever();
+  if(!$('fvStat').hidden)drawStats();
   if(!$('shopScreen').hidden&&$('mealScreen').hidden)drawPlan();
   schedulePk();
 }
@@ -3586,6 +3605,19 @@ function fvNext(meds,k,now,info){
   }
   return t;
 }
+// 아픈 기간: 37.5℃ 이상·해열제·병원 기록이 3일(72시간) 안에 이어지면 한 번으로 묶음
+function fvEpisodes(recs){
+  const L=recs.filter(r=>r.type==='m'||r.type==='h'||(r.type==='t'&&r.t>=37.5)).sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts)),out=[];
+  L.forEach(r=>{
+    const ms=Date.parse(r.ts);let e=out[out.length-1];
+    if(!e||ms-e.end>72*FV_H){e={start:ms,end:ms,max:null,meds:0,visits:0,dx:[]};out.push(e)}
+    e.end=ms;
+    if(r.type==='t'&&(e.max==null||+r.t>e.max))e.max=+r.t;
+    if(r.type==='m')e.meds++;
+    if(r.type==='h'){e.visits++;String(r.dx||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!e.dx.includes(x))e.dx.push(x)})}
+  });
+  return out;
+}
 // ==FEVER-END==
 const FV_WHO=['기현','진아','한율','이현','서비'];
 let fvWho=(()=>{try{const v=localStorage.getItem('fam_fewho');return FV_WHO.includes(v)?v:'한율'}catch(e){return '한율'}})();
@@ -3599,7 +3631,7 @@ function fvInfo(who){
 const fvPad=n=>String(n).padStart(2,'0');
 const fvLocal=d=>d.getFullYear()+'-'+fvPad(d.getMonth()+1)+'-'+fvPad(d.getDate())+'T'+fvPad(d.getHours())+':'+fvPad(d.getMinutes());
 const fvHM=ms=>{const d=new Date(ms);return fvPad(d.getHours())+':'+fvPad(d.getMinutes())};
-const fvDay=ms=>{const d=new Date(ms),t=new Date(),y=new Date(Date.now()-864e5);const s=d.toDateString();return (d.getMonth()+1)+'/'+d.getDate()+' ('+DOW[d.getDay()]+')'+(s===t.toDateString()?' · 오늘':s===y.toDateString()?' · 어제':'')};
+const fvDay=ms=>{const d=new Date(ms),t=new Date(),y=new Date(Date.now()-864e5);const s=d.toDateString();return (d.getFullYear()!==t.getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'/'+d.getDate()+' ('+DOW[d.getDay()]+')'+(s===t.toDateString()?' · 오늘':s===y.toDateString()?' · 어제':'')};
 const fvWhen=ms=>(new Date(ms).toDateString()===new Date().toDateString()?'':(new Date(ms).getMonth()+1)+'/'+new Date(ms).getDate()+' ')+fvHM(ms);
 const fvCls=t=>t>=39?'hi':t>=38?'mid':t>=37.5?'low':'ok';
 const fvAmt=r=>r.amt?r.amt+(r.unit||'')+(r.mg&&r.unit!=='mg'?' ('+r.mg+'mg)':r.est?' (약 '+r.est[0]+'~'+r.est[1]+'mg 추정)':''):'양 미기록';
@@ -3620,7 +3652,7 @@ function fvDefaults(){
 }
 const fvBody=r=>[r.h!=null?'키 '+r.h+'cm':'',r.w!=null?'몸무게 '+r.w+'kg':''].filter(Boolean).join(' · ');
 const FV_DX=['열감기','목감기','코감기','독감','코로나','장염','중이염','편도염','수족구'];
-let fvEdit=null,fvDoseOpen=false;
+let fvEdit=null,fvDoseOpen=false,fvLimit=80;
 // 아이 키·몸무게를 성장 기록에 반영(같은 날짜면 적은 값만 고침)
 function fvGrowth(who,d,h,w){
   if(!KID_INFO[who]||(h==null&&w==null))return false;
@@ -3675,11 +3707,11 @@ function drawFever(){
   const now=Date.now();
   $('fvChips').innerHTML=FV_WHO.map(w=>{const hot=db.fever.some(r=>r.who===w&&r.type==='t'&&r.t>=38&&now-Date.parse(r.ts)<864e5);return '<button class="chip'+(w===fvWho?' on':'')+'" data-w="'+w+'" type="button">'+(hot?'🔴 ':'')+w+'</button>'}).join('');
   const L=fvOf(fvWho),info=fvInfo(fvWho);
-  let h='<div class="fvcard">'+fvStatus(fvWho)+(()=>{const v=L.find(r=>r.type==='h'&&now-Date.parse(r.ts)<14*864e5);return v?'<div class="fvvisit">🏥 '+fvWhen(Date.parse(v.ts))+' · <b>'+esc(fvVisitTxt(v))+'</b></div>':''})()+'<div class="fvnh">다음 해열제 (간격 기준)</div>'+fvNextRows(fvWho)+'</div>';
+  let h='<button type="button" class="btn fvgo" data-a="stat">📊 아이들 비교·흐름 보기</button><div class="fvcard">'+fvStatus(fvWho)+(()=>{const v=L.find(r=>r.type==='h'&&now-Date.parse(r.ts)<14*864e5);return v?'<div class="fvvisit">🏥 '+fvWhen(Date.parse(v.ts))+' · <b>'+esc(fvVisitTxt(v))+'</b></div>':''})()+'<div class="fvnh">다음 해열제 (간격 기준)</div>'+fvNextRows(fvWho)+'</div>';
   h+=fvProfile(fvWho);
   h+=fvChart(L,72);
   let day='';
-  L.slice(0,80).forEach(r=>{
+  L.slice(0,fvLimit).forEach(r=>{
     const ms=Date.parse(r.ts),d=fvDay(ms);
     if(d!==day){h+='<div class="fvday">'+d+'</div>';day=d}
     if(r.type==='h'){
@@ -3688,6 +3720,7 @@ function drawFever(){
     }
     h+='<div class="fvi"><time>'+fvHM(ms)+'</time>'+(r.type==='t'?'<span class="v '+fvCls(r.t)+'">🌡️ '+Number(r.t).toFixed(1)+'℃</span>':'<span class="v" style="color:'+FV_DRUG[r.drug].col+'">💊 '+FV_DRUG[r.drug].n+' '+esc(fvAmt(r))+'</span>')+'<em>'+esc(r.by||'')+'</em><button type="button" data-rm="'+esc(r.id)+'" aria-label="지우기">✕</button></div>';
   });
+  if(L.length>fvLimit)h+='<button type="button" class="btn fvmore" data-a="more">이전 기록 더 보기 ('+(L.length-fvLimit)+'건)</button>';
   if(!L.length)h+='<div class="hint" style="color:var(--muted);text-align:center;padding:20px 0">아직 기록이 없어요. 아래 버튼으로 적어 보세요.</div>';
   h+='<div class="hint" style="color:var(--muted);font-size:12px;margin-top:10px">시간·용량 안내는 참고용이에요'+(info.kid?'(어린이 시럽 허가사항 기준, 교차 2시간은 흔히 안내되는 간격)':'(어른은 약 포장의 용법을 따르세요)')+'. 제품마다 다를 수 있으니 의사·약사 안내가 먼저예요.</div>';
   $('fvBody').innerHTML=h;
@@ -3709,6 +3742,55 @@ function drawDoctor(){
   const TM=L.filter(r=>r.type!=='h');
   h+=TM.length?'<table><tr><th>시간</th><th>체온</th><th>해열제</th></tr>'+TM.map(r=>'<tr><td>'+fvWhen(Date.parse(r.ts))+'</td><td class="'+(r.type==='t'?fvCls(r.t):'')+'">'+(r.type==='t'?Number(r.t).toFixed(1):'')+'</td><td>'+(r.type==='m'?FV_DRUG[r.drug].n+' '+esc(fvAmt(r)):'')+'</td></tr>').join('')+'</table>':'<p>최근 3일 기록이 없어요.</p>';
   $('fvDocBody').innerHTML=h+'</div>';
+}
+const FV_KCOL={'한율':'#3b82d6','이현':'#e0567a','서비':'#2f9e6e'};
+let fvYear=new Date().getFullYear(),fvMetric='hot';
+const FV_METRIC={hot:'열난 날',sick:'아픈 횟수',med:'해열제',hosp:'병원'};
+function fvYearData(who,y){
+  const all=db.fever.filter(r=>r.who===who&&r.ts),R=all.filter(r=>new Date(r.ts).getFullYear()===y);
+  const E=fvEpisodes(all).filter(e=>new Date(e.start).getFullYear()===y);
+  const month=()=>Array(12).fill(0),M={hot:month(),sick:month(),med:month(),hosp:month()},hot=new Set();
+  let max=null;
+  R.forEach(r=>{const d=new Date(r.ts),m=d.getMonth();
+    if(r.type==='t'){if(max==null||+r.t>max)max=+r.t;if(r.t>=38&&!hot.has(d.toDateString())){hot.add(d.toDateString());M.hot[m]++}}
+    if(r.type==='m')M.med[m]++;
+    if(r.type==='h')M.hosp[m]++;
+  });
+  E.forEach(e=>M.sick[new Date(e.start).getMonth()]++);
+  return {E,M,max,sick:E.length,hot:hot.size,med:R.filter(r=>r.type==='m').length,hosp:R.filter(r=>r.type==='h').length,home:E.filter(e=>!e.visits).length};
+}
+function drawStats(){
+  const now=new Date().getFullYear(),years=[...new Set(db.fever.filter(r=>r.ts).map(r=>new Date(r.ts).getFullYear()).concat(now))].sort((a,b)=>b-a);
+  if(!years.includes(fvYear))fvYear=years[0];
+  const D=KIDS.map(w=>({w,d:fvYearData(w,fvYear)}));
+  let h='<div class="chips fvyr">'+years.map(y=>'<button type="button" class="chip'+(y===fvYear?' on':'')+'" data-y="'+y+'">'+y+'년</button>').join('')+'</div>';
+  const row=(label,get,fmt,rank)=>{const v=D.map(x=>get(x.d)),top=Math.max(...v.map(n=>n||0));return '<tr><th>'+label+'</th>'+v.map(n=>'<td class="'+(rank!==false&&top>0&&n===top?'top':'')+'">'+(fmt?fmt(n):n)+'</td>').join('')+'</tr>'};
+  h+='<div class="fvdoc"><table class="fvcmp"><tr><th></th>'+KIDS.map(w=>'<th style="color:'+FV_KCOL[w]+'">'+w+'</th>').join('')+'</tr>'+
+    row('아픈 횟수',d=>d.sick,n=>n+'번')+row('열난 날 (38℃↑)',d=>d.hot,n=>n+'일')+row('최고 체온',d=>d.max,n=>n==null?'-':n.toFixed(1))+
+    row('해열제',d=>d.med,n=>n+'번')+row('병원',d=>d.hosp,n=>n+'번')+row('병원 기록 없이',d=>d.home,n=>n+'번',false)+'</table></div>';
+  const words=[['sick','가장 자주 아픈 아이'],['hot','열난 날이 가장 많은 아이'],['hosp','병원에 가장 많이 간 아이']].map(([k,t])=>{const top=Math.max(...D.map(x=>x.d[k]));return top?'<div>'+t+': <b>'+D.filter(x=>x.d[k]===top).map(x=>x.w).join(', ')+'</b></div>':''}).join('');
+  if(words)h+='<div class="fvcard fvwords">'+words+'</div>';
+  // 월별 흐름
+  const W=320,H=150,L=22,T=8,B=18,top=Math.max(1,...D.map(x=>Math.max(...x.d.M[fvMetric]))),bw=(W-L)/12;
+  const Y=v=>T+(1-v/top)*(H-T-B);
+  let g='';
+  [0,top].concat(top>1?[Math.round(top/2)]:[]).forEach(v=>g+='<line x1="'+L+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="gl"/><text x="'+(L-4)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+v+'</text>');
+  for(let m=0;m<12;m++){
+    D.forEach((x,i)=>{const v=x.d.M[fvMetric][m];if(v)g+='<rect x="'+(L+m*bw+2+i*(bw-4)/3).toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+((bw-4)/3-.5).toFixed(1)+'" height="'+(H-B-Y(v)).toFixed(1)+'" fill="'+FV_KCOL[x.w]+'"/>'});
+    g+='<text x="'+(L+m*bw+bw/2)+'" y="'+(H-5)+'" text-anchor="middle">'+(m+1)+'</text>';
+  }
+  h+='<div class="fvday">월별 흐름</div><div class="chips fvmt">'+Object.keys(FV_METRIC).map(k=>'<button type="button" class="chip'+(k===fvMetric?' on':'')+'" data-mt="'+k+'">'+FV_METRIC[k]+'</button>').join('')+'</div>'+
+    '<svg class="fvchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 '+FV_METRIC[fvMetric]+'">'+g+'</svg><div class="fvleg">'+KIDS.map(w=>'<span style="color:'+FV_KCOL[w]+'">■ '+w+'</span>').join('')+'</div>';
+  // 아팠던 때
+  const all=[];D.forEach(x=>x.d.E.forEach(e=>all.push({w:x.w,e})));all.sort((a,b)=>b.e.start-a.e.start);
+  const md=ms=>{const d=new Date(ms);return (d.getMonth()+1)+'/'+d.getDate()};
+  h+='<div class="fvday">아팠던 때</div>'+(all.length?all.map(({w,e})=>{
+    const a=md(e.start),b=md(e.end);
+    return '<div class="fvep"><div><b style="color:'+FV_KCOL[w]+'">'+w+'</b> '+a+(a===b?'':' ~ '+b)+(e.max!=null?' · 최고 <span class="'+fvCls(e.max)+'">'+e.max.toFixed(1)+'℃</span>':'')+'<small>해열제 '+e.meds+'번 · '+(e.visits?'🏥 병원 '+e.visits+'번'+(e.dx.length?' · '+esc(e.dx.join(', ')):''):'병원 기록 없음')+'</small></div>'+
+      (e.visits?'':'<button type="button" class="btn" data-hv="'+w+'" data-ms="'+e.start+'">+ 병원</button>')+'</div>';
+  }).join(''):'<div class="hint" style="color:var(--muted)">이 해에는 기록이 없어요.</div>');
+  h+='<div class="hint" style="color:var(--muted);font-size:12px;margin-top:10px">아픈 횟수는 37.5℃ 이상·해열제·병원 기록이 3일 안에 이어지면 한 번으로 셌어요. 적은 기록만 계산해요. 병원에 갔는데 안 적었으면 「+ 병원」으로 적어 주세요.</div>';
+  $('fvStatBody').innerHTML=h;
 }
 function fvFormInfo(){
   if(fvType!=='m'){$('fvRef').innerHTML='';$('fvWarn').innerHTML='';return}
@@ -3793,16 +3875,18 @@ async function fvSaveForm(){
     if(old)Object.assign(old,rec,{id:old.id,who:old.who});
     else db.fever.push(normFever(rec));
     if(rec.type==='h')fvGrowth(old?old.who:fvWho,day,rec.h,rec.w);
-    $('fvForm').hidden=true;drawFever();
+    $('fvForm').hidden=true;drawFever();if(!$('fvStat').hidden)drawStats();
     await save();notifyOthers('건강 기록');
   }finally{fvSaving=false;$('fvSave').disabled=false}
 }
 $('goFever').onclick=()=>{drawFever();$('feverScreen').hidden=false;fvRefresh().then(drawFever);clearInterval(fvTimer);fvTimer=setInterval(()=>{if($('feverScreen').hidden)return clearInterval(fvTimer);if($('fvForm').hidden)drawFever()},30000)};
 $('fvBack').onclick=()=>{$('feverScreen').hidden=true;clearInterval(fvTimer);drawHome()};
-$('fvChips').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;fvWho=b.dataset.w;try{localStorage.setItem('fam_fewho',fvWho)}catch(x){}drawFever()};
+$('fvChips').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;fvWho=b.dataset.w;fvLimit=80;try{localStorage.setItem('fam_fewho',fvWho)}catch(x){}drawFever()};
 $('fvBody').addEventListener('toggle',e=>{if(e.target.id==='fvDoseBox')fvDoseOpen=e.target.open},true);
 $('fvBody').onclick=e=>{
   if(e.target.closest('[data-a="grow"]'))return fvOpenForm('g');
+  if(e.target.closest('[data-a="more"]')){fvLimit+=80;return drawFever()}
+  if(e.target.closest('[data-a="stat"]')){drawStats();$('fvStat').hidden=false;return}
   const ed=e.target.closest('[data-ed]');
   if(ed){const r=db.fever.find(x=>x.id===ed.dataset.ed);if(r)fvOpenForm('h',r);return}
   const b=e.target.closest('[data-rm]');if(!b)return;
@@ -3826,6 +3910,45 @@ $('fvDxChips').onclick=e=>{
 };
 $('fvDx').oninput=fvDxSync;
 $('fvDxChips').innerHTML=FV_DX.map(x=>'<button type="button" class="chip" data-v="'+x+'">'+x+'</button>').join('');
+// 가져오기: 체온·해열제만. 같은 사람·종류가 15분 안에 같은 값(약은 같은 종류)이면 이미 있는 것으로 보고 건너뜀
+function fvImportPlan(data){
+  if(!data||data.kind!=='fever-import'||!Array.isArray(data.records))return null;
+  const add=[],ids=new Set(db.fever.map(r=>r.id));let skip=0,bad=0;
+  data.records.forEach(x=>{
+    const ms=Date.parse(x&&x.ts);
+    const ok=x&&/^v[a-z0-9]+$/i.test(x.id||'')&&FV_WHO.includes(x.who)&&isFinite(ms)&&ms<=Date.now()+300000&&
+      (x.type==='t'?x.t>=34&&x.t<=43:x.type==='m'&&!!FV_DRUG[x.drug]&&x.amt>0&&['mL','mg','정'].includes(x.unit));
+    if(!ok){bad++;return}
+    const dup=ids.has(x.id)||db.fever.some(r=>r.who===x.who&&r.type===x.type&&Math.abs(Date.parse(r.ts)-ms)<=15*60000&&(x.type==='t'?+r.t===+x.t:r.drug===x.drug));
+    if(dup){skip++;return}
+    ids.add(x.id);
+    const r={id:x.id,who:x.who,ts:new Date(ms).toISOString(),type:x.type,by:'',src:String(data.from||'')};
+    if(x.type==='t')r.t=+x.t;else Object.assign(r,{drug:x.drug,amt:+x.amt,unit:x.unit},x.unit==='mg'?{mg:+x.amt}:{},x.form?{form:String(x.form).slice(0,10)}:{});
+    add.push(normFever(r));
+  });
+  return {add,skip,bad};
+}
+$('homeSet').addEventListener('click',()=>{$('setFvRow').hidden=db.fever.some(r=>r.src)});
+$('setFvImp').onclick=()=>$('fvFile').click();
+$('fvFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  const st=$('setFvState');
+  let plan=null;
+  try{await fvRefresh();plan=fvImportPlan(JSON.parse(await file.text()))}catch(x){console.warn(x)}
+  if(!plan){st.textContent='체온 기록 파일이 아니에요.';return}
+  if(!plan.add.length){st.textContent='새로 넣을 기록이 없어요 (이미 있음 '+plan.skip+'건)';return}
+  const by=FV_WHO.map(w=>{const n=plan.add.filter(r=>r.who===w).length;return n?w+' '+n+'건':''}).filter(Boolean).join(', ');
+  if(!confirm('새 기록 '+plan.add.length+'건을 넣을까요?\n'+by+(plan.skip?'\n이미 있어서 건너뜀 '+plan.skip+'건':'')+(plan.bad?'\n읽지 못함 '+plan.bad+'건':'')))return;
+  db.fever.push(...plan.add);st.textContent='기록 '+plan.add.length+'건을 넣었어요';
+  await save();drawHome();
+};
+$('fvStatBack').onclick=()=>{$('fvStat').hidden=true;drawFever()};
+$('fvStatBody').onclick=e=>{
+  const y=e.target.closest('[data-y]'),m=e.target.closest('[data-mt]'),v=e.target.closest('[data-hv]');
+  if(y){fvYear=+y.dataset.y;drawStats()}
+  else if(m){fvMetric=m.dataset.mt;drawStats()}
+  else if(v){fvWho=v.dataset.hv;fvOpenForm('h');$('fvTime').value=fvLocal(new Date(+v.dataset.ms))}
+};
 $('fvDrugSeg').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==fvDrug){fvDrug=b.dataset.v;fvDefaults();fvFormInfo()}};
 $('fvUnitSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvUnit=b.dataset.v;fvFormInfo()}};
 $('fvTabSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvTab=+b.dataset.v;fvFormInfo()}};
