@@ -964,6 +964,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
       <div id="fvMBox">
         <div class="ferow"><span class="lbl">해열제 종류</span><div class="fvseg" id="fvDrugSeg"><button type="button" data-v="a">아세트아미노펜</button><button type="button" data-v="i">이부프로펜</button><button type="button" data-v="d">덱시부프로펜</button></div></div>
         <div class="ferow"><label class="lbl" for="fvAmtIn">먹은 양</label><input type="number" id="fvAmtIn" inputmode="decimal" step="0.1" min="0" placeholder="예: 8"><div class="fvseg" id="fvUnitSeg"><button type="button" data-v="mL">mL</button><button type="button" data-v="mg">mg</button><button type="button" data-v="정">정</button></div></div>
+        <div class="ferow" id="fvTabBox" hidden><span class="lbl">알약 1알의 용량</span><div class="fvseg" id="fvTabSeg"><button type="button" data-v="0">모름</button><button type="button" data-v="160">160mg</button><button type="button" data-v="325">325mg</button><button type="button" data-v="500">500mg</button></div><div class="fvnote" id="fvTabNote" style="margin:8px 0 0"></div></div>
       </div>
       <div id="fvHBox">
         <div class="ferow"><label class="lbl" for="fvDx">진단명</label><div class="fvdx" id="fvDxChips"></div><input type="text" id="fvDx" maxlength="60" autocomplete="off" placeholder="위에서 고르거나 직접 적기"></div>
@@ -1149,7 +1150,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='46';
+const APP_VER='47';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -3524,6 +3525,10 @@ const FV_ADULT={
   d:{one:300,day:1200,x:['1회 300mg (300mg 1정)','하루 2~4회 · 하루 최대 1,200mg']}};
 const fvAgo=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'')};
 const fvMg=(k,amt,unit)=>unit==='mL'?amt*FV_DRUG[k].conc:unit==='mg'?amt:null;
+// 용량을 모르는 아세트아미노펜 알약 1알: 몸무게에 맞게 처방했다고 보고 10~15mg/kg(최대 650mg)로 추정
+function fvTabEst(w){if(!w)return null;const hi=Math.min(15*w,650);return [Math.round(Math.min(10*w,hi)),Math.round(hi)]}
+// 기록 한 건의 mg (추정이면 높은 쪽으로 잡음)
+const fvRecMg=(k,m,w)=>{if(m.mg)return +m.mg;if(m.est)return +m.est[1];if(k==='a'&&m.unit==='정'){const e=fvTabEst(w);return e?e[1]*(+m.amt||0):null}return fvMg(k,+m.amt||0,m.unit)};
 // meds: 그 사람의 해열제 기록. info: {kid,months,w}. 반환 [{lv:'stop'|'warn',x}]
 function fvCheck(meds,k,t,info,amt,unit){
   const out=[],D=FV_DRUG[k],add=(lv,x)=>out.push({lv,x});
@@ -3542,7 +3547,7 @@ function fvCheck(meds,k,t,info,amt,unit){
     const A=FV_ADULT[k],g=amt>0&&unit==='mg'?amt:null;
     if(g!=null){
       if(g>A.one*1.05)add('stop','1회 양이 어른 참고 최대치('+A.one+'mg)보다 많아요.');
-      const sum=meds.filter(m=>m.drug===k&&m.unit==='mg'&&Math.abs(t-Date.parse(m.ts))<24*FV_H&&Date.parse(m.ts)<=t).reduce((v,m)=>v+(+m.amt||0),g);
+      const sum=meds.filter(m=>m.drug===k&&(m.unit==='mg'||m.mg)&&Math.abs(t-Date.parse(m.ts))<24*FV_H&&Date.parse(m.ts)<=t).reduce((v,m)=>v+(+m.mg||+m.amt||0),g);
       if(sum>A.day*1.05)add('stop','24시간 합계(약 '+sum+'mg)가 어른 하루 최대치('+A.day+'mg)를 넘어요.');
     }
     return out;
@@ -3560,7 +3565,7 @@ function fvCheck(meds,k,t,info,amt,unit){
     if(k==='d'&&w){one=7*w;all=28*w}
     if(k==='i'){const b=FV_IBU.find(r=>mo>=r[0]&&mo<=r[1]);if(b)one=b[3];if(w&&w<30)all=500}
     if(one&&mg>one*1.05)add('stop','1회 양이 참고 최대치(약 '+Math.round(one)+'mg)보다 많아요. 지금 입력은 약 '+Math.round(mg)+'mg예요.');
-    if(all){const sum=day.reduce((s,m)=>s+(fvMg(k,+m.amt||0,m.unit)||0),mg);if(sum>all*1.05)add('stop','24시간 합계(약 '+Math.round(sum)+'mg)가 참고 하루 최대치(약 '+Math.round(all)+'mg)를 넘어요.')}
+    if(all){const sum=day.reduce((s,m)=>s+(fvRecMg(k,m,w)||0),mg);if(sum>all*1.05)add('stop','24시간 합계(약 '+Math.round(sum)+'mg)가 참고 하루 최대치(약 '+Math.round(all)+'mg)를 넘어요.')}
   }
   return out;
 }
@@ -3597,7 +3602,22 @@ const fvHM=ms=>{const d=new Date(ms);return fvPad(d.getHours())+':'+fvPad(d.getM
 const fvDay=ms=>{const d=new Date(ms),t=new Date(),y=new Date(Date.now()-864e5);const s=d.toDateString();return (d.getMonth()+1)+'/'+d.getDate()+' ('+DOW[d.getDay()]+')'+(s===t.toDateString()?' · 오늘':s===y.toDateString()?' · 어제':'')};
 const fvWhen=ms=>(new Date(ms).toDateString()===new Date().toDateString()?'':(new Date(ms).getMonth()+1)+'/'+new Date(ms).getDate()+' ')+fvHM(ms);
 const fvCls=t=>t>=39?'hi':t>=38?'mid':t>=37.5?'low':'ok';
-const fvAmt=r=>r.amt?r.amt+(r.unit||''):'양 미기록';
+const fvAmt=r=>r.amt?r.amt+(r.unit||'')+(r.mg&&r.unit!=='mg'?' ('+r.mg+'mg)':r.est?' (약 '+r.est[0]+'~'+r.est[1]+'mg 추정)':''):'양 미기록';
+let fvTab=0; // 알약 1알의 mg. 0 = 모름(몸무게로 추정)
+// 알약이면 mg(알 때) 또는 추정 범위를 계산
+function fvPill(info){
+  const a=parseFloat(String($('fvAmtIn').value).replace(',','.'))||0;
+  if(!(info.kid&&fvDrug==='a'&&fvUnit==='정'&&a>0))return null;
+  if(fvTab)return {mg:Math.round(fvTab*a)};
+  const e=fvTabEst(info.w);return e?{est:[Math.round(e[0]*a),Math.round(e[1]*a)]}:{};
+}
+// 고른 약에 맞는 단위·양 채우기: 그 사람이 그 약을 마지막에 먹은 방식, 처음이면 한율 아세트는 알약 1알
+function fvDefaults(){
+  const last=fvOf(fvWho).find(r=>r.type==='m'&&r.drug===fvDrug),kid=!!KID_INFO[fvWho];
+  fvUnit=last&&last.unit?last.unit:!kid?'정':(fvWho==='한율'&&fvDrug==='a')?'정':'mL';
+  fvTab=last&&last.mg&&last.unit==='정'&&last.amt?Math.round(last.mg/last.amt):0;
+  $('fvAmtIn').value=kid&&fvDrug==='a'&&fvUnit==='정'?'1':'';
+}
 const fvBody=r=>[r.h!=null?'키 '+r.h+'cm':'',r.w!=null?'몸무게 '+r.w+'kg':''].filter(Boolean).join(' · ');
 const FV_DX=['열감기','목감기','코감기','독감','코로나','장염','중이염','편도염','수족구'];
 let fvEdit=null,fvDoseOpen=false;
@@ -3699,8 +3719,13 @@ function fvFormInfo(){
   $('fvRef').innerHTML=info.kid
     ?'<b>'+fvWho+' 참고 용량</b>'+(info.w?' · '+info.w+'kg ('+info.wd+' 측정)':'')+'<br>'+fvDose(fvDrug,info.months,info.w).join('<br>')+(old?'<br>⚠️ 몸무게를 잰 지 6개월이 넘었어요.':'')+'<br><small>시럽 농도가 다르면 mL가 달라져요. 병 라벨을 확인하세요.</small>'
     :'<b>'+fvWho+' 참고 용량 (어른)</b><br>'+FV_ADULT[fvDrug].x.join('<br>')+'<br><small>양을 mg으로 적으면 최대치를 넘는지도 확인해요.</small>';
+  const showTab=info.kid&&fvDrug==='a'&&fvUnit==='정',p=fvPill(info);
+  $('fvTabBox').hidden=!showTab;
+  $('fvTabSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===fvTab));
+  $('fvTabNote').innerHTML=!showTab?'':p&&p.mg?'<b>'+p.mg+'mg</b>으로 기록해요.':p&&p.est?'<b>약 '+p.est[0]+'~'+p.est[1]+'mg 추정</b>으로 기록해요 (몸무게 '+info.w+'kg × 10~15mg).<br>실제 용량이 아니에요. 약봉투에서 확인하면 위에서 골라 주세요. 서방정(8시간)이면 간격이 달라요.':!info.w?'성장 기록에 몸무게를 적으면 추정해 드려요.':'';
   const t=Date.parse($('fvTime').value);
-  const w=isFinite(t)?fvCheck(fvOf(fvWho).filter(r=>r.type==='m'),fvDrug,t,info,parseFloat($('fvAmtIn').value)||0,fvUnit):[];
+  const amtIn=parseFloat($('fvAmtIn').value)||0,mgIn=p&&(p.mg||(p.est&&p.est[1]));
+  const w=isFinite(t)?fvCheck(fvOf(fvWho).filter(r=>r.type==='m'),fvDrug,t,info,mgIn||amtIn,mgIn?'mg':fvUnit):[];
   $('fvWarn').innerHTML=w.map(x=>'<div class="fvwarn '+x.lv+'">'+(x.lv==='stop'?'⛔ ':'⚠️ ')+esc(x.x)+'</div>').join('');
   return w;
 }
@@ -3720,7 +3745,7 @@ function fvOpenForm(type,rec){
     fvDxSync();
   }
   const last=fvOf(fvWho).find(r=>r.type==='m');
-  fvDrug=last?last.drug:'a';fvUnit=last&&last.unit?last.unit:(kid?'mL':'정');
+  fvDrug=last?last.drug:'a';fvDefaults();
   $('fvForm').hidden=false;$('fvForm').querySelector('.scroll').scrollTop=0;fvFormInfo();
   if(type==='m')fvRefresh().then(fvFormInfo);
 }
@@ -3745,7 +3770,7 @@ async function fvSaveForm(){
   }else if(fvType==='m'){
     const a=parseFloat(String($('fvAmtIn').value).replace(',','.'));
     if(!(a>0))return alert('먹은 양을 적어 주세요.');
-    rec.drug=fvDrug;rec.amt=a;rec.unit=fvUnit;
+    rec.drug=fvDrug;rec.amt=a;rec.unit=fvUnit;Object.assign(rec,fvPill(fvInfo(fvWho))||{});
   }else{
     const kid=!!KID_INFO[fvWho],h=kid?fvNum('fvH',30,220):null,w=kid?fvNum('fvW',2,150):null;
     if(Number.isNaN(h))return alert('키는 30~220cm 사이로 적어 주세요.');
@@ -3801,8 +3826,9 @@ $('fvDxChips').onclick=e=>{
 };
 $('fvDx').oninput=fvDxSync;
 $('fvDxChips').innerHTML=FV_DX.map(x=>'<button type="button" class="chip" data-v="'+x+'">'+x+'</button>').join('');
-$('fvDrugSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvDrug=b.dataset.v;fvFormInfo()}};
+$('fvDrugSeg').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==fvDrug){fvDrug=b.dataset.v;fvDefaults();fvFormInfo()}};
 $('fvUnitSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvUnit=b.dataset.v;fvFormInfo()}};
+$('fvTabSeg').onclick=e=>{const b=e.target.closest('button');if(b){fvTab=+b.dataset.v;fvFormInfo()}};
 $('fvAmtIn').oninput=$('fvTime').onchange=()=>fvFormInfo();
 
 /* 식단표: 한 끼가 서버 'place' 줄 하나(id 'f'+날짜8자리+칸: b 아침/l 점심/d 저녁).
