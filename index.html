@@ -173,6 +173,8 @@ body.trip .ibtn{color:var(--trip)}
 .fvwords{text-align:left;font-size:14px;line-height:1.8;margin-top:10px}
 .fvep{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
 .fvep>div{flex:1;min-width:0}.fvep small{display:block;color:var(--muted);font-size:12px}.fvep .btn{flex:none;font-size:12px}
+.fvfav{margin-top:8px;font-size:13px}
+.fvdx[hidden]{display:none}
 .fvdx{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .fvhw{display:flex;gap:10px;margin-bottom:4px}.fvhw>div{flex:1;min-width:0}
 .fvnote{font-size:12px;color:var(--muted);margin-bottom:14px}.fvdoc p{font-size:14px;line-height:1.6;margin:6px 0}
@@ -986,7 +988,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
       </div>
       <div id="fvHBox">
         <div class="ferow"><label class="lbl" for="fvDx">진단명</label><div class="fvdx" id="fvDxChips"></div><input type="text" id="fvDx" maxlength="60" autocomplete="off" placeholder="위에서 고르거나 직접 적기"></div>
-        <div class="ferow"><label class="lbl" for="fvHosp">병원 이름</label><input type="text" id="fvHosp" maxlength="40" list="fvHospList" autocomplete="off" placeholder="예: 우리소아과"><datalist id="fvHospList"></datalist></div>
+        <div class="ferow"><label class="lbl" for="fvHosp">병원 이름</label><div class="fvdx" id="fvHospChips"></div><input type="text" id="fvHosp" maxlength="40" list="fvHospList" autocomplete="off" placeholder="위에서 고르거나 직접 적기"><datalist id="fvHospList"></datalist><button type="button" class="btn fvfav" id="fvHospFav" hidden></button></div>
         <div class="ferow"><label class="lbl" for="fvMemo">메모 (처방 약·의사 말씀)</label><input type="text" id="fvMemo" maxlength="200" autocomplete="off" placeholder="예: 항생제 5일, 3일 뒤 다시"></div>
       </div>
       <div id="fvGBox">
@@ -1168,7 +1170,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='49';
+const APP_VER='50';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -3814,6 +3816,15 @@ function fvFormInfo(){
   $('fvWarn').innerHTML=w.map(x=>'<div class="fvwarn '+x.lv+'">'+(x.lv==='stop'?'⛔ ':'⚠️ ')+esc(x.x)+'</div>').join('');
   return w;
 }
+// 자주 가는 병원(두 폰 공유)
+const fvHosps=()=>Array.isArray(db.home.hosps)?db.home.hosps:[];
+function fvHospSync(){
+  const L=fvHosps(),v=$('fvHosp').value.trim();
+  $('fvHospChips').innerHTML=L.map(x=>'<button type="button" class="chip'+(x===v?' on':'')+'" data-v="'+esc(x)+'">'+esc(x)+'</button>').join('');
+  $('fvHospChips').hidden=!L.length;
+  $('fvHospFav').hidden=!v;
+  $('fvHospFav').textContent=L.includes(v)?'★ 자주 가는 병원에서 빼기':'☆ 자주 가는 병원에 담기';
+}
 function fvDxSync(){const have=$('fvDx').value.split(',').map(x=>x.trim());$('fvDxChips').querySelectorAll('button').forEach(b=>b.classList.toggle('on',have.includes(b.dataset.v)))}
 // type: 't' 체온 · 'm' 해열제 · 'h' 병원 · 'g' 키·몸무게만(성장 기록)
 function fvOpenForm(type,rec){
@@ -3827,7 +3838,7 @@ function fvOpenForm(type,rec){
   $('fvH').value=rec&&rec.h!=null?rec.h:'';$('fvW').value=rec&&rec.w!=null?rec.w:'';
   if(type==='h'){
     $('fvHospList').innerHTML=[...new Set(db.fever.filter(r=>r.type==='h'&&r.hosp).map(r=>r.hosp))].map(x=>'<option value="'+esc(x)+'">').join('');
-    fvDxSync();
+    fvDxSync();fvHospSync();
   }
   const last=fvOf(fvWho).find(r=>r.type==='m');
   fvDrug=last?last.drug:'a';fvDefaults();
@@ -3912,6 +3923,13 @@ $('fvDxChips').onclick=e=>{
   $('fvDx').value=L.join(', ');fvDxSync();
 };
 $('fvDx').oninput=fvDxSync;
+$('fvHosp').oninput=fvHospSync;
+$('fvHospChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('fvHosp').value=$('fvHosp').value.trim()===b.dataset.v?'':b.dataset.v;fvHospSync()};
+$('fvHospFav').onclick=()=>{
+  const v=$('fvHosp').value.trim();if(!v)return;
+  const L=fvHosps();db.home.hosps=L.includes(v)?L.filter(x=>x!==v):L.concat(v);
+  save();fvHospSync();
+};
 $('fvDxChips').innerHTML=FV_DX.map(x=>'<button type="button" class="chip" data-v="'+x+'">'+x+'</button>').join('');
 // 가져오기: 체온·해열제만. 같은 사람·종류가 15분 안에 같은 값(약은 같은 종류)이면 이미 있는 것으로 보고 건너뜀
 function fvImportPlan(data){
