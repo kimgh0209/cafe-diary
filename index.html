@@ -140,6 +140,18 @@ body.trip .ibtn{color:var(--trip)}
 .fvbtns .btn{flex:1;padding-top:12px;padding-bottom:12px}
 .ferow{margin-bottom:14px}.ferow .lbl{display:block;margin-bottom:6px}
 .ferow input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit}
+.fvtval{display:flex;align-items:center;gap:10px}
+.fvtval button{flex:none;width:56px;height:56px;font:inherit;font-size:28px;line-height:1;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ferow .fvtval input{flex:1;min-width:0;text-align:center;font-size:38px;font-weight:700;padding:4px 6px;height:56px;-moz-appearance:textfield}
+.ferow .fvtval input.hi{color:#e5484d}.ferow .fvtval input.mid{color:#f0803c}.ferow .fvtval input.low{color:#d9a21b}.ferow .fvtval input.ok{color:#2f9e6e}
+.fvtval input::-webkit-inner-spin-button,.fvtval input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ferow input.fvrange{-webkit-appearance:none;appearance:none;display:block;height:48px;margin-top:10px;padding:0;border:0;background:transparent;touch-action:none;cursor:pointer}
+.fvrange::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--track)}
+.fvrange::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-12px;border-radius:50%;background:#fff;border:7px solid var(--accent);box-sizing:border-box;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.fvrange::-moz-range-track{height:12px;border-radius:6px;background:var(--track)}
+.fvrange::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:7px solid var(--accent)}
+.fvscale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 12px}
+.fvtval+.fvrange{--track:linear-gradient(90deg,#2f9e6e,#d9a21b,#e5484d)}
 .fvseg{display:flex;gap:6px;margin-top:6px}
 .fvseg button{flex:1;font:inherit;font-size:13px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;cursor:pointer}
 .fvseg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -980,7 +992,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
   <div class="page">
     <div class="bar"><button class="ibtn" id="fvFormBack" type="button">← 닫기</button><h1 id="fvFormHead">기록</h1></div>
     <div class="scroll">
-      <div id="fvTBox" class="ferow"><label class="lbl" for="fvTemp">체온 (℃)</label><input type="number" id="fvTemp" inputmode="decimal" step="0.1" min="34" max="43" placeholder="예: 38.5"></div>
+      <div id="fvTBox" class="ferow"><label class="lbl" for="fvTemp">체온 (℃)</label><div class="fvtval"><button type="button" id="fvTDown" aria-label="0.1도 내리기">−</button><input type="number" id="fvTemp" inputmode="decimal" step="0.1" min="34" max="43" placeholder="예: 38.5"><button type="button" id="fvTUp" aria-label="0.1도 올리기">+</button></div><input type="range" class="fvrange" id="fvTRange" step="0.1" min="35" max="42" aria-label="체온 슬라이더"><div class="fvscale" id="fvTScale"></div><div class="fvnote" id="fvTPrev" style="margin:10px 0 0"></div></div>
       <div id="fvMBox">
         <div class="ferow"><span class="lbl">해열제 종류</span><div class="fvseg" id="fvDrugSeg"><button type="button" data-v="a">아세트아미노펜</button><button type="button" data-v="i">이부프로펜</button><button type="button" data-v="d">덱시부프로펜</button></div></div>
         <div class="ferow"><label class="lbl" for="fvAmtIn" id="fvAmtLbl">먹은 양</label><input type="number" id="fvAmtIn" inputmode="decimal" step="0.1" min="0" placeholder="예: 8"><div class="fvseg" id="fvUnitSeg"><button type="button" data-v="mL">mL</button><button type="button" data-v="mg">mg</button><button type="button" data-v="정">정</button></div></div>
@@ -1170,7 +1182,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='50';
+const APP_VER='51';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -3816,6 +3828,31 @@ function fvFormInfo(){
   $('fvWarn').innerHTML=w.map(x=>'<div class="fvwarn '+x.lv+'">'+(x.lv==='stop'?'⛔ ':'⚠️ ')+esc(x.x)+'</div>').join('');
   return w;
 }
+// 체온 슬라이더: 지난번 잰 값에서 시작. 숫자 칸(fvTemp)이 저장되는 값
+let fvTTouched=false;
+function fvTShow(v){
+  const r=$('fvTRange'),ok=v>=34&&v<=43;
+  $('fvTemp').className=ok?fvCls(v):'';
+  if(!ok)return;
+  const lo=Math.min(35,Math.floor(v)),hi=Math.max(42,Math.ceil(v));
+  r.min=lo;r.max=hi;r.value=v;
+  let s='';for(let n=lo;n<=hi;n++)s+='<span>'+n+'</span>';
+  $('fvTScale').innerHTML=s;
+}
+function fvTSet(v){v=Math.round(Math.min(43,Math.max(34,v))*10)/10;$('fvTemp').value=v.toFixed(1);fvTShow(v)}
+function fvTStart(){
+  const p=fvOf(fvWho).find(r=>r.type==='t');
+  fvTTouched=false;fvTSet(p?+p.t:36.5);
+  $('fvTPrev').innerHTML=p
+    ?'지난번 <b>'+Number(p.t).toFixed(1)+'℃</b> ('+fvWhen(Date.parse(p.ts))+' · '+fvAgo(Date.now()-Date.parse(p.ts))+' 전)에서 시작해요. 새로 잰 값으로 바꿔 주세요.'
+    :'지난 체온 기록이 없어 36.5℃에서 시작해요.';
+}
+const fvTStep=d=>{const v=parseFloat(String($('fvTemp').value).replace(',','.'));fvTTouched=true;fvTSet((v>=34&&v<=43?v:+$('fvTRange').value)+d)};
+$('fvTDown').onclick=()=>fvTStep(-.1);
+$('fvTUp').onclick=()=>fvTStep(.1);
+$('fvTRange').oninput=e=>{fvTTouched=true;fvTSet(+e.target.value)};
+$('fvTemp').oninput=e=>{fvTTouched=true;fvTShow(parseFloat(String(e.target.value).replace(',','.')))};
+$('fvTemp').onfocus=e=>e.target.select();
 // 자주 가는 병원(두 폰 공유)
 const fvHosps=()=>Array.isArray(db.home.hosps)?db.home.hosps:[];
 function fvHospSync(){
@@ -3844,6 +3881,8 @@ function fvOpenForm(type,rec){
   fvDrug=last?last.drug:'a';fvDefaults();
   $('fvForm').hidden=false;$('fvForm').querySelector('.scroll').scrollTop=0;fvFormInfo();
   if(type==='m')fvRefresh().then(fvFormInfo);
+  // 상대 폰에서 방금 잰 값이 있으면, 아직 손대지 않았을 때만 그 값으로 다시 맞춤
+  if(type==='t'){fvTStart();fvRefresh().then(()=>{if(fvType==='t'&&!fvTTouched&&!$('fvForm').hidden)fvTStart()})}
 }
 // 상대 폰에서 방금 적은 것을 놓치지 않도록 서버에서 다시 받음(3초까지만 기다림)
 function fvRefresh(){
@@ -3863,6 +3902,7 @@ async function fvSaveForm(){
     const v=parseFloat(String($('fvTemp').value).replace(',','.'));
     if(!(v>=34&&v<=43))return alert('체온을 34~43 사이로 적어 주세요.');
     rec.t=Math.round(v*10)/10;
+    if(!fvTTouched&&!confirm('값을 바꾸지 않았어요. '+rec.t.toFixed(1)+'℃로 저장할까요?'))return;
   }else if(fvType==='m'){
     const a=parseFloat(String($('fvAmtIn').value).replace(',','.'));
     if(!(a>0))return alert('먹은 양을 적어 주세요.');
