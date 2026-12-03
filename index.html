@@ -1182,7 +1182,7 @@ body.trip .chip.on{background:var(--trip);border-color:var(--trip)}
 </div></nav>
 
 <script>
-const APP_VER='51';
+const APP_VER='53';
 const $=id=>document.getElementById(id);
 const ACID=[['매우 낮음','쌉쌀하고 묵직한 맛'],['낮음','고소하고 부드러운 맛'],['중간','균형 잡힌 산미'],['높음','과일처럼 상큼한 산미'],['매우 높음','레몬처럼 날카로운 산미']];
 const KIND={spot:{label:'명소',icon:'📍'},food:{label:'식당',icon:'🍽️'},cafe:{label:'카페',icon:'☕'},bakery:{label:'빵집',icon:'🥐'},lodging:{label:'숙소',icon:'🛏️'},move:{label:'교통',icon:'🚗'}};
@@ -3247,6 +3247,17 @@ function pctOf(kind,who,date,val){
   const z=L?(Math.pow(val/M,L)-1)/(L*S):Math.log(val/M)/S;
   return normCdf(z)*100;
 }
+// 같은 나이·성별 또래의 평균(성장도표 50번째 = 중앙값). 계산 못 하면 null
+function avgOf(kind,who,date){
+  const inf=KID_INFO[who];if(!inf||!date)return null;
+  const m=ageMonths(inf.b,date);if(m<0||m>227)return null;
+  const r=GROW_LMS[kind][inf.s][m];return r?r[1]:null;
+}
+function avgTxt(kind,who,date,val){
+  const a=avgOf(kind,who,date);if(a==null)return '';
+  const u=kind==='h'?'cm':'kg',d=val==null?null:+(val-a).toFixed(1);
+  return '또래 평균 '+a.toFixed(1)+u+(d==null?'':' <em class="'+(d>=0?'up':'dn')+'">('+(d>=0?'+':'')+d+')</em>');
+}
 function pctTxt(p){if(p==null)return '';const r=Math.min(99,Math.max(1,Math.round(p)));return '백분위 '+r+' · '+(p>=50?'상위 '+Math.max(1,Math.round(100-p)):'하위 '+Math.max(1,Math.round(p)))+'%'}
 function pctShort(p){if(p==null)return '';return p>=50?'상위 '+Math.max(1,Math.round(100-p))+'%':'하위 '+Math.max(1,Math.round(p))+'%'}
 let grKid=KIDS[0];
@@ -3297,7 +3308,7 @@ function drawGrowth(){
     const inf=KID_INFO[grKid],am=ageMonths(inf.b,today());
     h+='<div class="grage">'+grKid+' · 만 '+Math.floor(am/12)+'세 '+(am%12)+'개월 · '+(inf.s==='1'?'남아':'여아')+'</div>';
     const ph=lh?pctOf('h',grKid,lh.d,lh.h):null,pw=lw?pctOf('w',grKid,lw.d,lw.w):null;
-    h+='<div class="bigstat"><div><b>'+(lh?lh.h+'cm':'-')+'</b>최근 키'+(lh?' ('+grMD(lh.d)+')':'')+(ph!=null?'<span class="grpct">'+pctTxt(ph)+'</span>':'')+'</div><div><b>'+(lw?lw.w+'kg':'-')+'</b>최근 몸무게'+(lw?' ('+grMD(lw.d)+')':'')+(pw!=null?'<span class="grpct">'+pctTxt(pw)+'</span>':'')+'</div></div>';
+    h+='<div class="bigstat"><div><b>'+(lh?lh.h+'cm':'-')+'</b>최근 키'+(lh?' ('+grMD(lh.d)+')':'')+(ph!=null?'<span class="grpct">'+pctTxt(ph)+'</span>':'')+(lh?'<span class="grpct">'+avgTxt('h',grKid,lh.d,lh.h)+'</span>':'')+'</div><div><b>'+(lw?lw.w+'kg':'-')+'</b>최근 몸무게'+(lw?' ('+grMD(lw.d)+')':'')+(pw!=null?'<span class="grpct">'+pctTxt(pw)+'</span>':'')+(lw?'<span class="grpct">'+avgTxt('w',grKid,lw.d,lw.w)+'</span>':'')+'</div></div>';
     h+='<section class="sec grsum"><h2><span>1년 '+GROW_GOAL+'cm 점검</span></h2>';
     if(!st)h+='<div class="hint">키 기록이 2번 이상 쌓이고, 두 기록이 60일 이상 떨어져 있으면 계산해 드려요.</div>';
     else{
@@ -3312,7 +3323,7 @@ function drawGrowth(){
     const chart=drawGrowthChart(recs);if(chart)h+='<section class="sec"><h2><span>키 변화</span></h2>'+chart+'</section>';
     h+='<section class="sec"><h2><span>기록 '+recs.length+'번</span></h2><div id="grList"></div></section>';
   }
-  h+='<div class="hint" style="margin-top:12px">1년에 6cm는 일반적인 참고 기준이에요. 백분위는 질병관리청 2017 소아청소년 성장도표(만 나이 개월 기준)로 계산한 값이고, 또래 100명 중 몇 번째인지를 뜻해요. 성장이 걱정되면 소아과에서 상담해 보세요.</div>';
+  h+='<div class="hint" style="margin-top:12px">1년에 6cm는 일반적인 참고 기준이에요. 백분위는 질병관리청 2017 소아청소년 성장도표(만 나이 개월 기준)로 계산한 값이고, 또래 100명 중 몇 번째인지를 뜻해요. 또래 평균은 같은 성별·나이(측정한 날 기준)의 50번째 값이에요. 성장이 걱정되면 소아과에서 상담해 보세요.</div>';
   box.innerHTML=h;
   const list=$('grList');
   if(list)[...recs].reverse().forEach(r=>{
@@ -3667,6 +3678,7 @@ function fvDefaults(){
 const fvBody=r=>[r.h!=null?'키 '+r.h+'cm':'',r.w!=null?'몸무게 '+r.w+'kg':''].filter(Boolean).join(' · ');
 const FV_DX=['열감기','목감기','코감기','독감','코로나','장염','중이염','편도염','수족구'];
 let fvEdit=null,fvDoseOpen=false,fvLimit=80;
+let fvRange=(()=>{try{const v=+localStorage.getItem('fam_fvrange');return [3,7,14].includes(v)?v:3}catch(e){return 3}})();
 // 아이 키·몸무게를 성장 기록에 반영(같은 날짜면 적은 값만 고침)
 function fvGrowth(who,d,h,w){
   if(!KID_INFO[who]||(h==null&&w==null))return false;
@@ -3710,7 +3722,8 @@ function fvChart(L,hours){
   let g='';
   for(let v=lo;v<=hi;v++)g+='<line x1="'+Lf+'" x2="'+(W-Rt)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="gl"/><text x="'+(Lf-4)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+v+'</text>';
   const d=new Date(t0);d.setHours(24,0,0,0);
-  for(let ms=d.getTime();ms<now;ms+=864e5){const dd=new Date(ms);g+='<line x1="'+X(ms)+'" x2="'+X(ms)+'" y1="'+Tp+'" y2="'+(H-Bt)+'" class="gl"/><text x="'+(X(ms)+2)+'" y="'+(H-3)+'">'+(dd.getMonth()+1)+'/'+dd.getDate()+'</text>'}
+  const lblStep=hours>168?2:1;let di=0;
+  for(let ms=d.getTime();ms<now;ms+=864e5,di++){const dd=new Date(ms);g+='<line x1="'+X(ms)+'" x2="'+X(ms)+'" y1="'+Tp+'" y2="'+(H-Bt)+'" class="gl"/>'+(di%lblStep?'':'<text x="'+(X(ms)+2)+'" y="'+(H-3)+'">'+(dd.getMonth()+1)+'/'+dd.getDate()+'</text>')}
   g+='<line x1="'+Lf+'" x2="'+(W-Rt)+'" y1="'+Y(38)+'" y2="'+Y(38)+'" class="th"/>';
   if(T.length>1)g+='<polyline points="'+T.map(r=>X(Date.parse(r.ts)).toFixed(1)+','+Y(r.t).toFixed(1)).join(' ')+'" class="ln"/>';
   g+=T.map(r=>'<circle cx="'+X(Date.parse(r.ts)).toFixed(1)+'" cy="'+Y(r.t).toFixed(1)+'" r="3" class="pt '+fvCls(r.t)+'"/>').join('');
@@ -3723,7 +3736,7 @@ function drawFever(){
   const L=fvOf(fvWho),info=fvInfo(fvWho);
   let h='<button type="button" class="btn fvgo" data-a="stat">📊 아이들 비교·흐름 보기</button><div class="fvcard">'+fvStatus(fvWho)+(()=>{const v=L.find(r=>r.type==='h'&&now-Date.parse(r.ts)<14*864e5);return v?'<div class="fvvisit">🏥 '+fvWhen(Date.parse(v.ts))+' · <b>'+esc(fvVisitTxt(v))+'</b></div>':''})()+'<div class="fvnh">다음 해열제 (간격 기준)</div>'+fvNextRows(fvWho)+'</div>';
   h+=fvProfile(fvWho);
-  h+=fvChart(L,72);
+  h+='<div class="chips fvrg">'+[3,7,14].map(n=>'<button type="button" class="chip'+(n===fvRange?' on':'')+'" data-r="'+n+'">'+n+'일</button>').join('')+'</div>'+(fvChart(L,fvRange*24)||'<div class="hint" style="color:var(--muted);text-align:center;padding:14px 0">이 기간에 그래프로 그릴 기록이 없어요.</div>');
   let day='';
   L.slice(0,fvLimit).forEach(r=>{
     const ms=Date.parse(r.ts),d=fvDay(ms);
@@ -3938,6 +3951,8 @@ $('fvBack').onclick=()=>{$('feverScreen').hidden=true;clearInterval(fvTimer);dra
 $('fvChips').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;fvWho=b.dataset.w;fvLimit=80;try{localStorage.setItem('fam_fewho',fvWho)}catch(x){}drawFever()};
 $('fvBody').addEventListener('toggle',e=>{if(e.target.id==='fvDoseBox')fvDoseOpen=e.target.open},true);
 $('fvBody').onclick=e=>{
+  const rg=e.target.closest('[data-r]');
+  if(rg){fvRange=+rg.dataset.r;try{localStorage.setItem('fam_fvrange',fvRange)}catch(x){}return drawFever()}
   if(e.target.closest('[data-a="grow"]'))return fvOpenForm('g');
   if(e.target.closest('[data-a="more"]')){fvLimit+=80;return drawFever()}
   if(e.target.closest('[data-a="stat"]')){drawStats();$('fvStat').hidden=false;return}
